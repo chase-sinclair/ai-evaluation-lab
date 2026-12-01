@@ -1,5 +1,14 @@
 # Phase 0 / Phase 1 verification
 
+## Experiment 08 · development pilot, December 1
+
+- The owner approved proposal digest `a423c2275e5200c2b9d868096aa62a1f4df63060d82a005b02a446ee2c97d20b`, revision `3e6bc0f`, a $2.00 cap and 80 requests. Before sending, the checkout was clean at that revision, the key was present in the owner's environment, and the published standard rates matched the frozen table.
+- Ran `uv run python -m scripts.acquire_workflow_decomposition --scope development … --cap-usd 2.00`. The seal reports 80 attempted, 80 finished, 0 exhausted, 0 skipped, no failure or stop, 0 attempts without accounting, and $0.088641030 accounted. Ledger hash `dc8be7baa7214aee71a565647596e7bf53f0e1deacc74803c852175d0b2987ab`.
+- `uv run --offline python -m experiments.workflow_decomposition analyze results/redwood-workflow-development-r1 --scope development` at `3e6bc0f` verified ledger integrity, proposal identity, every stage-two body and every charge. Financially correct counts out of 10: luna A 10, B 9, C 9, D 9; sol 10 for every arm. All luna errors are on D01. After the manual edit, the same command was rerun from a detached `3e6bc0f` worktree with the project interpreter and gave identical results. At the new head it refuses the retired scope with a message naming the revision.
+- Clarified the `personal` definition in `facts.md` and retired the development approval. `oracle --split evaluation` still reports 0 mismatches. The frozen development manifest and bodies are unchanged, and a test checks them against their recorded hashes.
+- `uv run --offline pytest -q` passed 475 tests with seven fixture-dependent skips. With `FINOPS_VERIFIED_ROOT=.verification/finops-verified`, all 482 passed. `uv run --offline ruff check .`, `uv run --offline ruff format --check .` and `git diff --check` passed.
+- Not done: the independent gold check and the evaluation freeze. The pilot is one draw on development cases and supports no claim.
+
 ## Experiment 08 · workflow decomposition, offline build and pilot freeze, November 30
 
 - Authored the fact definitions, policy manual, 10 development and 36 evaluation claims, and their gold facts and decisions by hand. All are original and synthetic, with no third-party data. The shared runner and earlier experiments are unchanged; 006's accounting and price table are imported as they are.

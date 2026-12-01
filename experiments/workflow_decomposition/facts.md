@@ -55,12 +55,14 @@ Kinds:
 `personal` is `true` for anything that is not for company business:
 
 - in-room movies, minibar, spa and gym services, souvenirs and gifts for family;
-- items the employee says are for family, friends or themself rather than for work,
-  including food taken home;
+- goods the employee says are for family, friends or their own personal use rather than
+  for work, and food taken home;
 - every charge for a lodging night the employee stays for personal reasons, including that
   night's room tax.
 
-Everything else is `false`. Alcohol consumed at a business meal is not personal.
+Everything else is `false`. A meal, lodging night or trip during business travel is not
+personal because the employee ate, stayed or travelled alone. Alcohol consumed at a business
+meal is not personal.
 
 If the receipt does not itemize purchases, record one line item for everything except
 tax and tip, with the kind that best describes the purchase (`food` for a meal).

@@ -1,6 +1,36 @@
-# Progress — November 30, 2026
+# Progress — December 1, 2026
 
-## Experiment 08 · workflow decomposition, offline build and pilot freeze
+## Experiment 08 · development pilot sent and scored
+
+**Status:** the owner approved the pilot at `3e6bc0f` with a $2.00 cap. All 80 requests completed: no failures, output exhaustions, skips or guard stops. Usage-priced cost was $0.088641030. One manual clarification followed. The independent gold check is the next gate. [Protocol](../experiments/workflow_decomposition/protocol.md#changes-from-the-development-pilot)
+
+**Seal.** Ledger hash `dc8be7baa7214aee71a565647596e7bf53f0e1deacc74803c852175d0b2987ab`. The raw ledger stays under the ignored `results/redwood-workflow-development-r1`.
+
+**Pilot outcomes.** These are financially correct counts out of 10, from one draw on development cases. They tune the instrument and are not findings.
+
+| Model | A monolith | B pipeline | C hybrid | D critique |
+|---|---|---|---|---|
+| luna | 10 | 9 | 9 | 9 |
+| sol | 10 | 10 | 10 | 10 |
+
+- All three luna errors are on D01, a solo dinner with a beer and a 25% tip. Luna's extraction marked every item personal because the note said "Dinner on my own". B and C then rejected under R12 and withheld $47.36. Luna's critique moved A's correct $47.36 to the $50.00 cap and added R05, overpaying $2.64.
+- The most output any call used was 491 tokens, against a 25,000-token limit. Sol used 107 or fewer outside extraction.
+
+**Changes.**
+- `facts.md`: the `personal` clause now covers goods only, and states that a meal, lodging night or trip during business travel is not personal because the employee was alone. Four evaluation notes use the same solo-meal phrasing. No case or gold changed, and the oracle still reports 0 mismatches.
+- `scripts/acquire_workflow_decomposition.py`: the development approval moved to `RETIRED` with its revision. `analyze` explains that a retired scope replays at its revision, and the pilot was replayed from a `3e6bc0f` worktree with identical results.
+- The critique prompt, output limit and primary criterion are unchanged. The protocol records why.
+
+**Open questions for the owner.**
+- Ceiling: arm A was 10 of 10 for both models. The primary criterion needs C to beat A in every draw, so if the evaluation set behaves like development, the criterion fails on ties. Evaluation cases may not change after the pilot, so this is a judgement on whether to run as registered.
+- Cap: at pilot rates the 864-request evaluation would cost about $0.96. The provisional $15 cap could come down to about $3. The guard needs only the $0.32 largest single-request worst case.
+
+**Next steps.**
+1. Independent gold check of E01–E36 from the manual alone, by the owner or a model from a family outside the matrix.
+2. Freeze the evaluation proposal at the post-pilot sources and submit its digest, revision, rates and cap for approval.
+
+
+## Experiment 08 · workflow decomposition, offline build and pilot freeze (November 30)
 
 **Status:** offline implementation complete. The development pilot proposal is frozen and awaits owner approval. No request has been sent. [Design](experiment08_workflow_decomposition_design.md) · [Protocol](../experiments/workflow_decomposition/protocol.md)
 

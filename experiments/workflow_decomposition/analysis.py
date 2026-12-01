@@ -58,6 +58,9 @@ def replay(folder: Path, scope: str, frozen=None):
     """Verify the sealed ledger. Return per-request outcomes and telemetry, keyed by row ID."""
     from scripts import acquire_workflow_decomposition as run
 
+    if frozen is None and scope not in run.APPROVALS and scope in run.RETIRED:
+        revision = run.RETIRED[scope][3]
+        raise ValueError(f"{scope} was sent from {revision}; replay it at that revision")
     plan, bodies = frozen or run.preflight(scope, run.APPROVALS[scope][0])
     cases = {c.id: c for c in load(plan["split"])}
     seal = load_json(folder / "seal.json")

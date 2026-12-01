@@ -1,5 +1,6 @@
 """Offline tests for the workflow-decomposition experiment. No request leaves the process."""
 
+import gzip
 import hashlib
 import json
 import re
@@ -22,7 +23,7 @@ from experiments.workflow_decomposition.grader import (
     parse_facts,
 )
 from experiments.workflow_decomposition.policy_engine import IncompleteFacts, evaluate
-from experiments.workflow_decomposition.proposal import CALLS, MODELS, SCOPES, build
+from experiments.workflow_decomposition.proposal import CALLS, MODELS, SCOPES, build, frozen_dir
 from experiments.workflow_decomposition.schema import (
     AUDIT_SCHEMA,
     FACTS_SCHEMA,
@@ -634,9 +635,15 @@ def test_unfrozen_scope_cannot_be_sent():
         run.preflight("evaluation", "0" * 64)
 
 
-def test_frozen_development_proposal_matches_sources():
-    if "development" not in run.APPROVALS:
-        pytest.skip("development proposal not frozen")
-    plan, bodies = run.preflight("development", run.APPROVALS["development"][0])
-    assert re.fullmatch(r"[0-9a-f]{64}", digest(plan))
-    assert len(bodies) == 80
+def test_sent_development_pilot_is_retired_and_its_record_intact():
+    assert "development" not in run.APPROVALS
+    with pytest.raises(ValueError, match="external approval"):
+        run.preflight("development", run.RETIRED["development"][0])
+    approval, file_sha, bodies_sha, revision = run.RETIRED["development"]
+    folder = frozen_dir("development")
+    data = (folder / "manifest.json").read_bytes()
+    assert hashlib.sha256(data).hexdigest() == file_sha
+    assert json.loads(data)["proposal_digest"] == approval
+    bodies = json.loads(gzip.decompress((folder / "bodies.json.gz").read_bytes()))
+    assert digest(bodies) == bodies_sha and len(bodies) == 80
+    assert re.fullmatch(r"[0-9a-f]{40}", revision)

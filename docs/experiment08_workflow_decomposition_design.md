@@ -1,7 +1,8 @@
 # Experiment 08 design · where should policy logic live?
 
-**Status:** offline implementation complete. The development pilot proposal is frozen and
-awaits owner approval. No request has been sent. [Protocol](../experiments/workflow_decomposition/protocol.md) · [Package](../experiments/workflow_decomposition/README.md)
+**Status:** development pilot sent and scored on December 1 (80 of 80 completed, $0.0886).
+One manual clarification followed. The independent gold check is next. No evaluation request
+has been sent. [Protocol](../experiments/workflow_decomposition/protocol.md) · [Package](../experiments/workflow_decomposition/README.md)
 
 The number 08 is the Lab's internal sequence; 07 is the Claude replication. Portfolio
 numbering is decided at publication.

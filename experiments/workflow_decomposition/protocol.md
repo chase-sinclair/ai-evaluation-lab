@@ -80,6 +80,23 @@ Bucket-level counts are descriptive. With 36 cases they support no claims on the
 4. **One-shot run, sealed.** No retries, no resumption. A guard stop leaves later units unsent.
 5. **Offline replay and scoring** with `python -m experiments.workflow_decomposition analyze`.
 
+## Changes from the development pilot
+
+The pilot was sent once from `3e6bc0f` on December 1 and is retired. Its sealed ledger
+replays only at that revision. One change followed from it:
+
+- **`personal` flag wording (`facts.md`).** The clause "items the employee says are for …
+  themself" let a solo business meal read as personal. On D01, luna's extraction marked all
+  three items of "Dinner on my own after the Columbus plant walkthrough" personal, so B and C
+  rejected the claim under R12. The clause now covers goods only, and the definitions state
+  that a meal, lodging night or trip during business travel is not personal because the
+  employee was alone. Every arm sees `facts.md`. Four evaluation notes use the same
+  phrasing. No case, gold fact or gold decision changed.
+
+Not changed: the critique task, the output limit and the primary criterion. Luna's critique
+moved D01 from the correct $47.36 to the $50.00 meal cap. R05 already says a deduction
+applies only above the cap, so tuning the critique prompt to this one case would favour arm D.
+
 ## Limitations
 
 Synthetic claims written by an LLM, one expense per claim, one provider, one reasoning effort.
