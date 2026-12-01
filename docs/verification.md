@@ -1,5 +1,14 @@
 # Phase 0 / Phase 1 verification
 
+## Experiment 08 · gold check attempt 2, December 1
+
+- The owner gave the go-ahead for attempt 2 at `4993108` with a $9.94 allowance. The command was `uv run python -m scripts.acquire_gold_check --approval 1ef9c479… --reviewed-revision 4993108… --cap-usd 9.94 --confirm-current-standard-rates "neon 3.00/15.00" --confirm-paid-tier-billing --attempt 2`. The checkout was clean at that revision and the destination was new. The key was passed from the owner's user environment and never printed or written.
+- Seal: 36 attempted, 36 finished, 0 incomplete, no failure or stop, 0 attempts without accounting. $2.111292 accounted. Ledger hash `14687fdad0ad4eb7448f63f6df636b42f9fed4c6506c87d6798e3c780d03c04a`. Billed output had a mean of 3,122 tokens and a maximum of 7,775, against the 32,768 cap. Spend over both attempts is $2.162112, within $10.00.
+- `uv run --offline python -m experiments.workflow_decomposition.gold_check review results/redwood-gold-check-r1-attempt2` verified the seal and plan bindings and returned 36 `agree` with no case for the owner. Every answer was self-consistent: the policy engine on Neon's facts reproduced its decision.
+- A separate strict field-by-field comparison found 80 raw differences, none substantive. 79 were line-item descriptions, which are excluded from scoring by design. One was E16's tip written as `0.00` against `0`. No gold answer changes.
+- This entry and `docs/PROGRESS.md` are documentation only. The code is unchanged since `4993108`, where `uv run --offline pytest -q` passed 530 tests with seven fixture-dependent skips. `uv run --offline ruff check .`, `uv run --offline ruff format --check .` and `git diff --check` were rerun for this commit.
+- Not done: the owner's decisions on the ceiling risk and the evaluation cap, and the evaluation freeze.
+
 ## Experiment 08 · gold check attempt 1 and dispatcher fix, December 1
 
 - The owner approved the Neon check at `cb67b1d` with a $10.00 cap and set `GEMINI_API_KEY` at user level; it was passed to the run's process and never printed or written. Attempt 1 sent one request (E01-gold) and stopped with `response ID`. Seal: 1 attempted, 0 finished, $0.05082 accounted, 0 attempts without accounting, ledger hash `64bce2b0…37f`. Raw results stay in the ignored `results/redwood-gold-check-r1`.
