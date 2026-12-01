@@ -1,5 +1,14 @@
 # Phase 0 / Phase 1 verification
 
+## Experiment 08 · evaluation sent and scored, December 1
+
+- The owner approved the evaluation at `a2251a5` with a $5.00 cap. `uv run python -m scripts.acquire_workflow_decomposition --scope evaluation --approval c063d155… --reviewed-revision a2251a5… --cap-usd 5.00 --confirm-current-standard-rates "luna 0.10/0.01/0.125/0.50 sol 2.00/0.10/2.50/10.00" --confirm-credit-and-project-limits` ran from a clean checkout. The key came from the owner's environment and was never printed or written.
+- Seal: 859 attempted, 859 finished, 5 skipped, 0 exhausted, no failure or stop, 0 attempts without accounting, $0.655386580 accounted against $5.00. Ledger hash `cd2ca8b02579bf9279c925b505562c9450840397e43cd88b8f1240f3e295f164`. The skips were arm B after extraction failed strict validation: E19 luna draws 2 and 3, and E26 sol draws 1–3.
+- `uv run --offline python -m experiments.workflow_decomposition analyze results/redwood-workflow-evaluation-r1 --scope evaluation` replayed the ledger. It verified file hashes, plan identity, request bindings, the re-derived stage-two bodies, response identities, receipt pricing and the seal counts, then scored every unit. Primary verdict `not_held` for both models.
+- The report and per-unit grades were saved to the ignored `.verification/` folder. Their SHA-256 values are in the [results](experiment08_scored_results.md).
+- `docs/experiment08_scored_results.md` records the pre-registered results. A post-hoc cause classification of all 19 hybrid misses is labeled as not pre-registered. Each cause was checked against the sealed extraction text: null attendee counts on E07, E14 and E27, a `09-29` date on E26, `239,00` amounts on E19, and a wrong currency on E29.
+- No code changed. At `a2251a5`, `uv run --offline pytest -q` passed 532 tests with seven fixture-dependent skips. `uv run --offline ruff check .`, `uv run --offline ruff format --check .` and `git diff --check` were rerun for this documentation commit.
+
 ## Experiment 08 · protocol amended and evaluation frozen, December 1
 
 - At the owner's direction, `protocol.md` gained a ceiling rule for the primary criterion and a named headline secondary, luna C against sol A. Both were made before the freeze and before any evaluation output from the models under test. `analysis.py` implements them as `primary_verdict`, `overall_verdict` and the `headline_secondary` report block. The `held` boolean is kept.

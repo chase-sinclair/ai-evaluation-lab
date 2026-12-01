@@ -1,8 +1,21 @@
 # Progress — December 1, 2026
 
+## Experiment 08 · evaluation sent and scored
+
+**Status:** complete. The owner approved the evaluation at `a2251a5` with a $5.00 cap. 859 requests were sent and finished, 5 arm B calls were skipped by rule, and there were no output exhaustions, failures or guard stops. $0.655386580 was accounted. Ledger hash `cd2ca8b02579bf9279c925b505562c9450840397e43cd88b8f1240f3e295f164`. [Results](experiment08_scored_results.md)
+
+**Findings.**
+- **Primary criterion not held.** The hybrid (arm C) scored below the single call (arm A) in every draw for both models. Luna: C 32, 31, 33 against A 36, 36, 35. Sol: C 34, 34, 33 against A 36, 36, 36. The ceiling rule does not apply.
+- The single call was nearly perfect: sol 108 of 108 and luna 107 of 108. Luna's single call cost 14% of sol's.
+- Headline secondary: luna C 96 of 108 against sol A 108, with 0 gains and 12 losses, at 12% of the cost.
+- Self-critique changed no decision. The LLM pipeline (B) was also below A for both models.
+- Post-hoc cause analysis: 17 of the hybrid's 19 misses trace to fact-contract defects in Claude's design. These are a solo meal's attendee count left `null`, a yearless date the extractor could not complete without the metadata, and a decimal comma that the provider schema did not forbid. The other 2 were a genuine currency misread. Even with every defect repaired, the hybrid's best case ties sol's single call and stays below luna's.
+
+**Next steps.** None are pending for Experiment 08. A follow-up on hardening the fact contract would be a new study with its own protocol.
+
 ## Experiment 08 · protocol amended and evaluation frozen
 
-**Status:** the owner chose to amend the protocol and then freeze. The evaluation proposal is frozen and awaits owner approval of the digest, revision, rates and cap. No evaluation request has been sent. [Protocol](../experiments/workflow_decomposition/protocol.md#amendments-before-the-evaluation-freeze)
+**Status:** the owner chose to amend the protocol and then freeze. The owner then approved the run; see the section above. [Protocol](../experiments/workflow_decomposition/protocol.md#amendments-before-the-evaluation-freeze)
 
 **Amendments**, made before any evaluation output from the models under test was seen:
 - **Ceiling rule.** Each model is *held* (C beats A in every draw), *inconclusive at the ceiling* (every draw where C does not beat A is a tie with A at 35 or 36 of 36), or *not held* (anything else, including any draw where C is below A). Overall: held if both models hold, not held if either is not held, otherwise inconclusive at the ceiling. The strict criterion is unchanged; the rule stops a tie at the top from reading as a negative finding. `analysis.primary_verdict` and `overall_verdict` implement it.
@@ -15,13 +28,6 @@
 - Manifest file SHA-256: `6b4400c31de6a5dd2f888fc32e6f856830dc980270da139607ace7acd4b0873e`
 - Bodies digest: `7af5304e816907f33f9f63af2f4a03fa47f03046e9e717fcfe521c51fb20d2d1`
 - 864 requests: 36 cases × 2 models × 3 draws × 4 calls. The worst-case reserve is $133.95, with $0.32 for the largest single request.
-
-**Blockers.**
-- Owner approval of the digest, the revision of this commit, the rates (luna 0.10/0.01/0.125/0.50, sol 2.00/0.10/2.50/10.00) and the $5.00 cap.
-
-**Next steps.**
-1. The owner approves, and runs or authorizes the dispatcher with `--scope evaluation`.
-2. Offline replay and scoring with `analyze --scope evaluation`.
 
 ## Experiment 08 · independent gold check passed
 
@@ -74,7 +80,6 @@
 **Next steps.**
 1. Independent gold check of E01–E36 from the manual alone, by the owner or a model from a family outside the matrix.
 2. Freeze the evaluation proposal at the post-pilot sources and submit its digest, revision, rates and cap for approval.
-
 
 ## Experiment 08 · workflow decomposition, offline build and pilot freeze (November 30)
 
@@ -131,7 +136,6 @@ The new audit reproduced all 864 terminal outcomes, per-cell telemetry, and serv
 The portfolio's Lab card remains in slot 02. Its copy identifies the schema-only comparison and the 20× per-token rate. A persistent pause control complements independent hover and focus pauses. The page links directly to the scored write-ups while the assistant source awaits indexing. The production build and browser checks passed at 320, 390 and 1440 px. [Portfolio branch commit](https://github.com/chase-sinclair/career-intelligence-agent/commit/4d03edfa7ee8a40a0c3cef7f1061760b2e748a6c)
 
 Assistant indexing remains deferred pending spending approval. [Lab GitHub Actions](https://github.com/chase-sinclair/ai-evaluation-lab/actions/workflows/ci.yml?query=branch%3Amain)
-
 
 ## Experiments 006 and 007 · combined publication package ready for owner review
 
@@ -311,7 +315,6 @@ The owner opened a new initiative after the Lab's closure and chose its design: 
 3. Run once: `python -m scripts.acquire_model_context --approval <digest> --reviewed-revision <sha> --cap-usd 15.00 --confirm-current-standard-rates "luna 0.10/0.01/0.125/0.50 sol 2.00/0.10/2.50/10.00" --confirm-credit-and-project-limits`
 4. Replay and produce the masked worksheet. Owner review follows, then scoring.
 
-
 ## Final owner acceptance · Lab complete
 
 The owner accepted Experiment 005's publication package at revision `15273a79f05f54675f648d9daedb0592c6351b54` and confirmed completion of architectural, methodological and publication review for all five planned experiments. The current AI Evaluation Lab initiative is formally closed. All five accepted [case studies](portfolio/lab-summary.md) and their website handoffs remain available.
@@ -330,7 +333,6 @@ Next step is final owner acceptance of the publication package and a separate de
 
 At sealed checkpoint ff9d0036192a4630c450c8ab451f985efe315120, validated both worksheets, the complete ledger, snapshots and grader image. Ran the frozen evaluation_r1.analysis command with the completed review and both evaluation snapshots. The 144 case grades and per-arm metrics are in the ignored .verification/evaluation-report.json. Its SHA-256 is d6986bcf9d2f5b509e4f36af1c29d9c745ed3e5c7348117f238a61d6168399f4. All 399 fixture-enabled offline tests and Ruff lint/format passed. Only analytical documentation changed. Next step is owner architectural review before any publication. [Comparative report and case ledger](experiment05_scored_results.md)
 
-
 ## Experiment 005 · full evaluation sealed, blinded review pending
 
 Executed once at approved clean revision `46c15339f9dcbe767ae7e3dba6cd986ee2099205` with owner-confirmed credit and project settings. All 144 planned episodes produced terminal decisions. There were 350 model requests, 206 local discovery calls, zero retries, output exhaustions, interruptions, unsent episodes or unaccounted attempts. Usage-estimated cost was $0.103640710 under the $5.50 ceiling.
@@ -339,11 +341,9 @@ Verified all 1,751 sealed files, frozen and dynamic wire bodies, discovery histo
 
 The frozen replay generated 11 distinct masked worksheet entries in the ignored local file `.verification/evaluation-clarifications.json`, SHA-256 `affd0375b0f3da89e2873aa9722ff628e69add15623a24852fc5a8826ef4982e`. Give the reviewer only the worksheet. Return a copy with each adequate field set to true or false, preserving identifiers and wording. Final scoring awaits that review. The live directory is consumed. All 399 local tests passed, including warehouse fixtures. No model-quality results are reported at this checkpoint.
 
-
 ## Experiment 005 · full evaluation dispatcher awaiting owner review
 
 Based on accepted pilot audit `a145d01d326a2d9242a3e1b7071fb9ac07fedede`, added the separate evaluation-r1 proposal, dispatcher, fail-stop and exhaustion tests, and sealed two-snapshot analysis with masked clarification review. Raw evidence and original manifests remain untouched. Maximum-depth, early-terminal and exhaustion mocks cover all 144 episodes. The evaluation reserve remains $5.008329. Next step is separate owner review of the exact commit, digest and $5.50 cap before any inference. [Review packet, identities, mocked evidence and commands](finops_evaluation_dispatch.md)
-
 
 The final fixture-enabled local suite passed 399 tests in 178.44 s. Ruff lint and format, staged whitespace, archive identity, historical seals and extension scope passed. No live result directory exists.
 
@@ -351,13 +351,11 @@ The final fixture-enabled local suite passed 399 tests in 178.44 s. Ruff lint an
 
 The one-time development pilot from approved revision `b2e15eb3610455e15e634836b439b80bff193203` completed all five episodes, 11 requests and six discovery calls. All 56 covered files, the ledger, wire bodies and $0.003635530 usage estimate reconciled. Two SQL outputs matched financial references, one executed incorrectly, one expected SQL answer was a clarification and the required clarification omitted scope. Owner review is next. Full evaluation implementation and acquisition are outstanding. [Case-level results, hashes and readiness](finops_pilot_audit.md)
 
-
 Verification passed all 379 offline tests with FINOPS_VERIFIED_ROOT set, Ruff lint/format and whitespace checks. Only the audit and continuity documents changed.
 
 ## Experiment 005 · development pilot dispatcher, revision 1
 
 From accepted checkpoint `5caa79e50fe2d07787bfbd043ad31eaf25c9f904`, added the pilot-only dispatcher, accounting and protocol extension, separately bound manifest and transport tests. Both original v3 archives remain intact. Rehashed all 188 sealed v2 entries against the original seal SHA-256. No historical candidate was executed. Verified identical five initial request bodies and regenerated dynamic bounds. Next step is owner review of the exact revision, account limits and credit before any paid execution. [Identity, command, mocked evidence and remaining risks](finops_pilot_dispatch.md)
-
 
 Local verification passed all 379 tests with FINOPS_VERIFIED_ROOT set (114.63 s), including 19 pilot dispatcher tests. Ruff lint and format and staged whitespace checks passed. Full- and early-depth mocked acquisitions completed 5/5 episodes in 11 and 6 requests respectively. No provider inference or model-quality measurement occurred.
 

@@ -3,8 +3,8 @@
 **Status:** development pilot sent and scored on December 1 (80 of 80 completed, $0.0886).
 One manual clarification followed. The independent gold check by `gemini-4-neon` agreed
 with all 36 evaluation gold answers ($2.16). The protocol gained a ceiling rule and a
-headline secondary, and the evaluation proposal is frozen at a $5.00 proposed cap. It awaits
-owner approval. No evaluation request has been sent. [Protocol](../experiments/workflow_decomposition/protocol.md) · [Package](../experiments/workflow_decomposition/README.md)
+headline secondary, and the evaluation ran once at `a2251a5` ($0.655). The primary criterion
+was not held: the hybrid scored below the single call for both models. [Results](experiment08_scored_results.md) [Protocol](../experiments/workflow_decomposition/protocol.md) · [Package](../experiments/workflow_decomposition/README.md)
 
 The number 08 is the Lab's internal sequence; 07 is the Claude replication. Portfolio
 numbering is decided at publication.
