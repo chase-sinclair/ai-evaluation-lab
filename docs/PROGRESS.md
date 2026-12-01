@@ -1,8 +1,10 @@
 # Progress — December 1, 2026
 
-## Experiment 08 · independent gold check frozen
+## Experiment 08 · independent gold check, attempt 1 stopped on the response ID
 
-**Status:** the owner chose a Gemini model for gate 3, then asked for `gemini-4-neon` in place of `gemini-4-carbon`. The check is refrozen for Neon and awaits owner approval and a Gemini key. The Carbon freeze at `8ffeb1b` was never sent and is superseded. No Gemini request has been sent. [Protocol](../experiments/workflow_decomposition/protocol.md#sequence-and-gates)
+**Status:** the owner approved the Neon check at `cb67b1d` with a $10.00 cap and set `GEMINI_API_KEY`. Attempt 1 sent one request (E01) and stopped, failing closed. The response was complete, standard tier, correctly priced at $0.05082 and parseable, but had no `id`: with `store: false` the API issues none, and the dispatcher required one. The dispatcher now accepts a missing ID, refuses byte-identical replayed bodies, requires the `standard` tier, and sends later attempts to their own folder, with the $10.00 cap covering all attempts. The frozen requests are unchanged. Attempt 2 needs the owner's go-ahead at the new revision. [Protocol](../experiments/workflow_decomposition/protocol.md#sequence-and-gates)
+
+**Attempt 1 ledger** (ignored `results/redwood-gold-check-r1`): 1 attempted, 0 finished, failure `response ID`, $0.05082 accounted, ledger hash `64bce2b018745eb5eb018ab358a5a365662a4fd5c447eab5753db2fb3e85937f`. The offline review verifies the seal. It reports E01 as no answer and 35 unsent.
 
 **Design.**
 - Model `gemini-4-neon` at thinking level high, through the Interactions API with `store: false`. It is outside the GPT family under test and was not involved in writing the cases. Google's model page calls Carbon, not Neon, its most capable reasoning model; Neon costs 25% less.
@@ -16,15 +18,14 @@
 - Bodies digest: `9747d2c60c1472d15a25b3745a8e8c6c5bac6b141b13f33235bd429f3bb8b051`
 - 36 requests. The worst-case reserve is $19.12, with $0.53 for the largest single request. Expected cost is about $2–6, depending on thinking length. The proposed cap is $10.00.
 
-**Unverified until the first live request.** Google's pages document the Interactions API's fields but not its 4xx error body. They also don't say whether `store` defaults to true, which is why it is set false. A rejected request or an unexpected response shape fails closed after at most one charged request, and the check would need a new freeze.
+**Verified by the first live request.** The response shape, usage fields, `standard` service tier, served model name and thinking steps match the design. A stored-off interaction carries no `id`. The 4xx error body is still unseen.
 
 **Blockers.**
-- The owner creates `GEMINI_API_KEY` in a Google Cloud project with billing enabled. Gemini 4 Neon has no free tier.
-- Owner approval of the digest, revision, rates and cap.
+- Owner go-ahead for attempt 2 at the new revision, with an allowance of $9.94 (the $10.00 cap less attempt 1's $0.05082).
 
 **Next steps.**
-1. Owner approves, and runs or authorizes the dispatcher.
-2. Offline review. The owner rules on each flagged case, and any gold change is recorded with its reason.
+1. Attempt 2: `--attempt 2 --cap-usd 9.94` at the new revision. It resends all 36 requests to `results/redwood-gold-check-r1-attempt2`.
+2. Offline review of attempt 2. The owner rules on each flagged case, and any gold change is recorded with its reason.
 3. Freeze the evaluation proposal at the post-check sources.
 
 ## Experiment 08 · development pilot sent and scored

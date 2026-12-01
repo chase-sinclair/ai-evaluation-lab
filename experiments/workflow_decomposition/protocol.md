@@ -79,7 +79,10 @@ Bucket-level counts are descriptive. With 36 cases they support no claims on the
    blinded request per case with the manual, note, receipt and metadata, and returns its
    working, facts and decision. `gold_check.py` compares them mechanically. The owner rules
    on every disagreement, and only the owner may change a gold answer. A changed gold answer
-   is recorded with the reason before the evaluation freeze.
+   is recorded with the reason before the evaluation freeze. If the dispatcher stops on a
+   software fault, the owner may approve a later attempt. It resends all 36 frozen requests
+   to a new folder, and the $10.00 cap covers every attempt. Only the completed attempt is
+   reviewed; earlier ledgers are kept.
 3. **Evaluation freeze.** 36 cases × 2 models × 3 draws × 4 calls = 864 requests. Owner
    approves the digest, revision, current rates and cap.
 4. **One-shot run, sealed.** No retries, no resumption. A guard stop leaves later units unsent.

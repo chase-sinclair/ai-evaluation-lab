@@ -110,10 +110,11 @@ def respond(fault, n, case, payload):
     value = answer(case)
     if n == 2:  # a planted disagreement
         value["decision"] = value["decision"] | {"approved_usd": "0.01"}
+    # Shaped like the live response of December 1, 2026: store false, so no ID.
     raw = {
-        "id": f"v1_{n:04}",
         "object": "interaction",
         "model": gc.MODEL,
+        "service_tier": "standard",
         "status": "completed",
         "steps": [
             {"type": "thought", "signature": "sig"},
@@ -126,8 +127,10 @@ def respond(fault, n, case, payload):
         raw["steps"] = raw["steps"][:1]
         raw["usage"] = usage | {"total_output_tokens": 0, "total_tokens": 3900 + 32768}
         raw["usage"]["total_thought_tokens"] = 32768
-    if fault == "duplicate" and n == 4:
+    if fault == "duplicate" and n in (3, 4):
         raw["id"] = "v1_0003"
+    if fault == "tier" and n == 4:
+        raw["service_tier"] = "priority"
     if fault == "model" and n == 4:
         raw["model"] = "gemini-4-argon"
     if fault == "overrun" and n == 4:
@@ -141,13 +144,16 @@ def mocked(tmp_path, monkeypatch, fault="none", allowance=gc.CAP):
     monkeypatch.setattr(run, "preflight", lambda auth: FROZEN)
     rows, bodies = FROZEN[0]["requests"], FROZEN[1]
     by_input = {b["input"]: CASES[r["case"]] for r, b in zip(rows, bodies, strict=True)}
-    seen = []
+    seen, replies = [], []
 
     def handler(request):
         assert request.headers["x-goog-api-key"] == "test-key"
         payload = json.loads(request.content)
         seen.append(payload)
-        return respond(fault, len(seen), by_input[payload["input"]], payload)
+        if fault == "replay" and len(seen) == 4:
+            return httpx.Response(200, content=replies[-1].content)
+        replies.append(respond(fault, len(seen), by_input[payload["input"]], payload))
+        return replies[-1]
 
     dest = tmp_path / "run"
     error = None
@@ -188,6 +194,8 @@ def test_clean_mock_run_seals_and_reviews(tmp_path, monkeypatch):
     [
         ("incomplete", None, 36),
         ("duplicate", "response ID", 4),
+        ("replay", "response replay", 4),
+        ("tier", "service tier", 4),
         ("model", "served model", 4),
         ("overrun", "output bound", 4),
         ("http", "provider status 503", 5),
@@ -217,6 +225,27 @@ def test_spending_guard_stops_before_sending(tmp_path, monkeypatch):
     seal = json.loads((dest / "seal.json").read_text())
     assert seal["stop"] == "spending_guard" and seal["requests_attempted"] == len(seen) >= 1
     assert Decimal(seal["accounted_usd"]) <= largest
+
+
+def test_later_attempts_count_earlier_spend_against_the_cap(tmp_path, monkeypatch):
+    monkeypatch.setattr(run, "REPO", tmp_path)
+    assert run.destination(1) == tmp_path / "results" / gc.NAME
+    assert run.destination(2) == tmp_path / "results" / f"{gc.NAME}-attempt2"
+    with pytest.raises(ValueError, match="earlier attempt"):
+        run.prior_spend(2)
+    first = run.destination(1)
+    first.mkdir(parents=True)
+    seal = {"accounted_usd": "0.05082", "attempts_without_accounting": 0}
+    (first / "seal.json").write_text(json.dumps(seal), encoding="utf-8")
+    assert run.prior_spend(1) == 0 and run.prior_spend(2) == Decimal("0.05082")
+    monkeypatch.setattr(run, "preflight", lambda auth: FROZEN)
+    with pytest.raises(ValueError, match="budget or used destination"):
+        run.acquire("d", "mock", gc.CAP, attempt=2, mock=httpx.MockTransport(lambda r: None))
+    assert not run.destination(2).exists()
+    seal["attempts_without_accounting"] = 1
+    (first / "seal.json").write_text(json.dumps(seal), encoding="utf-8")
+    with pytest.raises(ValueError, match="earlier attempt"):
+        run.prior_spend(2)
 
 
 def test_wire_guard_refuses_a_changed_body():

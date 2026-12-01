@@ -1,5 +1,14 @@
 # Phase 0 / Phase 1 verification
 
+## Experiment 08 · gold check attempt 1 and dispatcher fix, December 1
+
+- The owner approved the Neon check at `cb67b1d` with a $10.00 cap and set `GEMINI_API_KEY` at user level; it was passed to the run's process and never printed or written. Attempt 1 sent one request (E01-gold) and stopped with `response ID`. Seal: 1 attempted, 0 finished, $0.05082 accounted, 0 attempts without accounting, ledger hash `64bce2b0…37f`. Raw results stay in the ignored `results/redwood-gold-check-r1`.
+- Cause: the response was `completed`, `service_tier` `standard`, model `gemini-4-neon`, with one thought step and one model_output step, but no `id`. With `store: false` the Interactions API issues no interaction ID. Usage reconciled (3,945 input + 813 output + 1,786 thought = 6,544 total), the charge of $0.05082 matched, and the answer parsed against the schema.
+- Fix in `scripts/acquire_gold_check.py`: a missing ID is accepted, and a present ID must still be well formed and unique. A response body byte-identical to an earlier one fails as `response replay`. A tier other than `standard` fails as `service tier`. `--attempt n` writes later attempts to `results/redwood-gold-check-r1-attempt<n>`; each earlier attempt must be sealed with all attempts accounted, and its spend counts against the $10.00 cap. The frozen proposal is unchanged and preflight passes (36 bodies).
+- `uv run --offline python -m experiments.workflow_decomposition.gold_check review results/redwood-gold-check-r1` verified attempt 1's seal and reported E01 as no answer and 35 unsent.
+- `uv run --offline pytest tests/test_gold_check.py -q` passed 55 tests. The mock now matches the live shape, with no ID and a `standard` tier, and adds replay, tier and attempt-accounting cases. `uv run --offline pytest -q` passed 530 tests with seven fixture-dependent skips. `uv run --offline ruff check .`, `uv run --offline ruff format --check .` (259 files) and `git diff --check` passed.
+- Not done: attempt 2, which needs the owner's go-ahead at this revision with a $9.94 allowance.
+
 ## Experiment 08 · gold check switched to Gemini 4 Neon, December 1
 
 - At the owner's request, the check now uses `gemini-4-neon` at $3.00 input and $15.00 output per million tokens. The thinking level stays high, and the output cap stays 32,768 tokens, below Neon's 65,536 foreground ceiling. The proposed cap is now $10.00. The blinded bodies are otherwise unchanged. The Carbon freeze `72431fb…` at `8ffeb1b` was never sent, and its files are removed.

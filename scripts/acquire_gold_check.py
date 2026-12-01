@@ -115,13 +115,34 @@ class Guard:
         require(json.loads(request.content) == body, "wire body mismatch")
 
 
-def acquire(auth, reviewed, allowance, *, mock=None, dest=None, key=None):
+def destination(attempt: int):
+    return REPO / "results" / (NAME if attempt == 1 else f"{NAME}-attempt{attempt}")
+
+
+def prior_spend(attempt: int) -> Decimal:
+    """Accounted spend of every earlier attempt. Each must exist and be sealed."""
+    total = Decimal(0)
+    for n in range(1, attempt):
+        seal = destination(n) / "seal.json"
+        require(seal.exists(), "earlier attempt")
+        value = json.loads(seal.read_text(encoding="utf-8"))
+        require(value["attempts_without_accounting"] == 0, "earlier attempt")
+        total += Decimal(value["accounted_usd"])
+    return total
+
+
+def acquire(auth, reviewed, allowance, *, attempt=1, mock=None, dest=None, key=None):
     plan, bodies = preflight(auth)
-    run = REPO / "results" / NAME
+    require(isinstance(attempt, int) and attempt >= 1, "attempt")
+    run = destination(attempt)
     dest = dest or run
     largest = max(Decimal(r["worst_case_usd"]) for r in plan["requests"])
+    # The cap covers every attempt: earlier attempts' spend counts against it.
     require(
-        allowance.is_finite() and largest <= allowance <= CAP and not dest.exists(),
+        allowance.is_finite()
+        and largest <= allowance
+        and prior_spend(attempt) + allowance <= CAP
+        and not dest.exists(),
         "budget or used destination",
     )
     key = key or os.environ.get("GEMINI_API_KEY")
@@ -139,7 +160,7 @@ def acquire(auth, reviewed, allowance, *, mock=None, dest=None, key=None):
     dest.mkdir(parents=True, exist_ok=False)
     guard = Guard()
     spent = Decimal(0)
-    ids = set()
+    ids, seen = set(), set()
     sent = finished = exhaustions = accounted = 0
     failure = stop = None
     try:
@@ -178,16 +199,22 @@ def acquire(auth, reviewed, allowance, *, mock=None, dest=None, key=None):
                 cost, billed_in, billed_out = charge(raw)
                 spent += cost
                 accounted += 1
+                # With store false the API issues no interaction ID; if one is sent it
+                # must be well formed and unique. A byte-identical body is a replay.
                 rid = raw.get("id")
-                require(
-                    isinstance(rid, str)
-                    and rid
-                    and rid.isascii()
-                    and not any(c.isspace() for c in rid)
-                    and rid not in ids,
-                    "response ID",
-                )
-                ids.add(rid)
+                if rid is not None:
+                    require(
+                        isinstance(rid, str)
+                        and rid
+                        and rid.isascii()
+                        and not any(c.isspace() for c in rid)
+                        and rid not in ids,
+                        "response ID",
+                    )
+                    ids.add(rid)
+                fingerprint = hashlib.sha256(reply.content).hexdigest()
+                require(fingerprint not in seen, "response replay")
+                seen.add(fingerprint)
                 event = dict(
                     cost=str(cost),
                     input_tokens=billed_in,
@@ -199,6 +226,7 @@ def acquire(auth, reviewed, allowance, *, mock=None, dest=None, key=None):
                 require(billed_out <= OUTPUT, "output bound")
                 served = str(raw.get("model", "")).removeprefix("models/")
                 require(served == MODEL or served.startswith(MODEL + "-"), "served model")
+                require(raw.get("service_tier") == "standard", "service tier")
                 status = raw.get("status")
                 if status == "incomplete":
                     exhaustions += 1
@@ -246,5 +274,6 @@ if __name__ == "__main__":
         "--confirm-current-standard-rates", required=True, choices=["neon 3.00/15.00"]
     )
     parser.add_argument("--confirm-paid-tier-billing", action="store_true", required=True)
+    parser.add_argument("--attempt", type=int, default=1)
     args = parser.parse_args()
-    acquire(args.approval, args.reviewed_revision, args.cap_usd)
+    acquire(args.approval, args.reviewed_revision, args.cap_usd, attempt=args.attempt)

@@ -60,12 +60,17 @@ Neon has no free tier, and paid-tier prompts are not used for training. From a c
 checkout at the reviewed revision:
 
 ```powershell
-uv run python -m scripts.acquire_gold_check --approval <digest> --reviewed-revision <sha> --cap-usd 10.00 --confirm-current-standard-rates "neon 3.00/15.00" --confirm-paid-tier-billing
+uv run python -m scripts.acquire_gold_check --approval <digest> --reviewed-revision <sha> --cap-usd <allowance> --confirm-current-standard-rates "neon 3.00/15.00" --confirm-paid-tier-billing --attempt <n>
 ```
+
+Attempt 1 writes to `results/redwood-gold-check-r1`, and attempt `n` to
+`results/redwood-gold-check-r1-attempt<n>`. A later attempt resends all 36 requests. It
+requires every earlier attempt to be sealed, and its allowance plus their accounted spend
+must stay within the $10.00 cap.
 
 Review is offline. It verifies the seal and writes `review.md` beside the ledger, with both
 derivations for every case that does not fully agree:
 
 ```powershell
-uv run --offline python -m experiments.workflow_decomposition.gold_check review results/redwood-gold-check-r1
+uv run --offline python -m experiments.workflow_decomposition.gold_check review results/redwood-gold-check-r1-attempt2
 ```
