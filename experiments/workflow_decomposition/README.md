@@ -42,13 +42,17 @@ experiments.workflow_decomposition.proposal <scope>` and its digests are entered
 dispatcher. The owner then runs, from a clean checkout:
 
 ```powershell
-uv run python -m scripts.acquire_workflow_decomposition --scope development --approval <digest> --reviewed-revision <sha> --cap-usd 2.00 --confirm-current-standard-rates "luna 0.10/0.01/0.125/0.50 sol 2.00/0.10/2.50/10.00" --confirm-credit-and-project-limits
+uv run python -m scripts.acquire_workflow_decomposition --scope evaluation --approval <digest> --reviewed-revision <sha> --cap-usd 5.00 --confirm-current-standard-rates "luna 0.10/0.01/0.125/0.50 sol 2.00/0.10/2.50/10.00" --confirm-credit-and-project-limits
 ```
 
-Scoring is offline:
+The development pilot was sent from `3e6bc0f` and is retired. The evaluation scope is frozen
+as `evaluation-r1`, with 864 requests and a proposed cap of $5.00.
+
+Scoring is offline. The report gives each model's primary verdict under the ceiling rule and
+the headline luna C against sol A comparison:
 
 ```powershell
-uv run --offline python -m experiments.workflow_decomposition analyze results/redwood-workflow-development-r1 --scope development
+uv run --offline python -m experiments.workflow_decomposition analyze results/redwood-workflow-evaluation-r1 --scope evaluation
 ```
 
 Results stay under `results/`, which Git ignores.

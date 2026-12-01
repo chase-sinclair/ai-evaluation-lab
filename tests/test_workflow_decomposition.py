@@ -544,7 +544,16 @@ def test_acquisition_and_replay(tmp_path, dev_plan, fault):
             "facts_equivalent|B_right": 9,
             "facts_wrong|B_right": 1,
         }
-        assert report["primary_criterion"]["by_model"] == {"luna": True, "sol": False}
+        # Sol ties at 10 of 10, so it is inconclusive at the ceiling rather than not held.
+        primary = report["primary_criterion"]
+        assert primary["by_model"] == {"luna": "held", "sol": "inconclusive_ceiling"}
+        assert primary["verdict"] == "inconclusive_ceiling" and primary["held"] is False
+        headline = report["headline_secondary"]
+        assert (headline["luna_C_financial"], headline["sol_A_financial"]) == (9, 10)
+        assert headline["paired"] == dict(loss=1, tie=9)
+        assert Decimal(headline["cost_ratio_luna_C_to_sol_A"]) == (
+            Decimal(cells["luna-C"]["usage_cost_usd"]) / Decimal(cells["sol-A"]["usage_cost_usd"])
+        ).quantize(Decimal("0.0001"))
         assert cells["luna-A"]["withheld_usd"] == "0.00"
         # Each request costs the same mock usage, so arms B and D cost twice arm A.
         assert Decimal(cells["luna-B"]["usage_cost_usd"]) == 2 * Decimal(
@@ -647,3 +656,24 @@ def test_sent_development_pilot_is_retired_and_its_record_intact():
     bodies = json.loads(gzip.decompress((folder / "bodies.json.gz").read_bytes()))
     assert digest(bodies) == bodies_sha and len(bodies) == 80
     assert re.fullmatch(r"[0-9a-f]{40}", revision)
+
+
+def test_ceiling_rule():
+    v = analysis.primary_verdict
+    assert v([30, 31, 29], [28, 30, 27], 36) == "held"
+    assert v([36, 36, 36], [36, 36, 36], 36) == "inconclusive_ceiling"
+    assert v([35, 36, 36], [35, 35, 36], 36) == "inconclusive_ceiling"
+    # A tie below the ceiling, or any draw where C loses, is not held.
+    assert v([34, 36, 36], [34, 35, 35], 36) == "not_held"
+    assert v([35, 36, 36], [36, 35, 35], 36) == "not_held"
+    assert v([], [], 36) == "not_held"
+    o = analysis.overall_verdict
+    assert o({"luna": "held", "sol": "held"}) == "held"
+    assert o({"luna": "held", "sol": "inconclusive_ceiling"}) == "inconclusive_ceiling"
+    assert o({"luna": "not_held", "sol": "inconclusive_ceiling"}) == "not_held"
+
+
+def test_frozen_evaluation_matches_sources():
+    plan, bodies = run.preflight("evaluation", run.APPROVALS["evaluation"][0])
+    assert digest(plan) == run.APPROVALS["evaluation"][0] and len(bodies) == 864
+    assert plan["proposed_cap_usd"] == "5.00" and plan["draws"] == 3

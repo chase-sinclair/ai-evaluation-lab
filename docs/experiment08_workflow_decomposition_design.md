@@ -1,8 +1,10 @@
 # Experiment 08 design · where should policy logic live?
 
 **Status:** development pilot sent and scored on December 1 (80 of 80 completed, $0.0886).
-One manual clarification followed. The independent gold check by `gemini-4-neon` is
-frozen and awaits owner approval. No evaluation request has been sent. [Protocol](../experiments/workflow_decomposition/protocol.md) · [Package](../experiments/workflow_decomposition/README.md)
+One manual clarification followed. The independent gold check by `gemini-4-neon` agreed
+with all 36 evaluation gold answers ($2.16). The protocol gained a ceiling rule and a
+headline secondary, and the evaluation proposal is frozen at a $5.00 proposed cap. It awaits
+owner approval. No evaluation request has been sent. [Protocol](../experiments/workflow_decomposition/protocol.md) · [Package](../experiments/workflow_decomposition/README.md)
 
 The number 08 is the Lab's internal sequence; 07 is the Claude replication. Portfolio
 numbering is decided at publication.
@@ -73,7 +75,7 @@ the fact definitions about 850.
 | Scope | Requests | Worst-case reserve | Expected | Proposed cap |
 |---|---|---|---|---|
 | Development pilot | 80 | $12.39 | about $0.30–0.70 | $2.00 |
-| Evaluation | 864 | $133.80 | about $3–7 | $15.00, provisional |
+| Evaluation | 864 | $133.95 | about $1, from the pilot | $5.00 |
 
 The worst case assumes every request uses all 25,000 output tokens. As in 006, the guard
 sends a request only if accounted spend plus that request's worst case stays within the cap.

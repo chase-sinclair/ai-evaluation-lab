@@ -50,6 +50,29 @@ def require(test, message):
         raise ValueError(message)
 
 
+def primary_verdict(c_by_draw: list[int], a_by_draw: list[int], cases: int) -> str:
+    """One model's primary result, under the ceiling rule amended before the evaluation freeze.
+
+    Held: C beats A in every draw. Inconclusive at the ceiling: every draw where C does not beat
+    A is a tie with A at no fewer than `cases - 1` correct, so C had at most one case to gain.
+    Not held: anything else, including any draw where C scores below A.
+    """
+    pairs = list(zip(c_by_draw, a_by_draw, strict=True))
+    if pairs and all(c > a for c, a in pairs):
+        return "held"
+    if pairs and all(c > a or (c == a and a >= cases - 1) for c, a in pairs):
+        return "inconclusive_ceiling"
+    return "not_held"
+
+
+def overall_verdict(by_model: dict[str, str]) -> str:
+    """Held only if held for every model; not held if any model is not held."""
+    values = set(by_model.values())
+    if values == {"held"}:
+        return "held"
+    return "not_held" if "not_held" in values else "inconclusive_ceiling"
+
+
 def load_json(path: Path):
     return json.loads(path.read_bytes())
 
@@ -331,18 +354,20 @@ def summarize(graded: dict, draws: int) -> dict:
         model: all(len(cells[f"{model}-{a}"]["financial_by_draw"]) == draws for a in ARMS)
         for model in MODELS
     }
+    cases = len({g["case"] for g in graded.values()})
     primary = {
-        model: complete[model]
-        and all(
-            c > a
-            for c, a in zip(
-                cells[f"{model}-C"]["financial_by_draw"],
-                cells[f"{model}-A"]["financial_by_draw"],
-                strict=True,
-            )
+        model: primary_verdict(
+            cells[f"{model}-C"]["financial_by_draw"],
+            cells[f"{model}-A"]["financial_by_draw"],
+            cases,
         )
+        if complete[model]
+        else "not_held"
         for model in MODELS
     }
+    overall = overall_verdict(primary)
+    luna_c, sol_a = cells["luna-C"], cells["sol-A"]
+    luna_cost, sol_cost = Decimal(luna_c["usage_cost_usd"]), Decimal(sol_a["usage_cost_usd"])
     return dict(
         cells=cells,
         paired=paired,
@@ -351,8 +376,25 @@ def summarize(graded: dict, draws: int) -> dict:
         extraction_field_errors=fields,
         primary_criterion=dict(
             rule="Within each model, arm C financial-correct count exceeds arm A in every draw.",
+            ceiling_rule=(
+                "A model is inconclusive at the ceiling when every draw where C does not exceed "
+                f"A is a tie with A at {cases - 1} or more of {cases} correct."
+            ),
             by_model=primary,
-            held=all(primary.values()),
+            verdict=overall,
+            held=overall == "held",
+        ),
+        # Pre-registered headline secondary. Descriptive: it carries no pass or fail criterion.
+        headline_secondary=dict(
+            comparison="luna arm C (extraction plus code) against sol arm A (one call)",
+            luna_C_financial=luna_c["financial"],
+            sol_A_financial=sol_a["financial"],
+            paired=paired["luna-C_vs_sol-A"],
+            luna_C_usage_cost_usd=luna_c["usage_cost_usd"],
+            sol_A_usage_cost_usd=sol_a["usage_cost_usd"],
+            luna_C_usd_per_financially_correct=luna_c["usd_per_financially_correct"],
+            sol_A_usd_per_financially_correct=sol_a["usd_per_financially_correct"],
+            cost_ratio_luna_C_to_sol_A=(f"{luna_cost / sol_cost:.4f}" if sol_cost else None),
         ),
     )
 

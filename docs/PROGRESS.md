@@ -1,5 +1,28 @@
 # Progress — December 1, 2026
 
+## Experiment 08 · protocol amended and evaluation frozen
+
+**Status:** the owner chose to amend the protocol and then freeze. The evaluation proposal is frozen and awaits owner approval of the digest, revision, rates and cap. No evaluation request has been sent. [Protocol](../experiments/workflow_decomposition/protocol.md#amendments-before-the-evaluation-freeze)
+
+**Amendments**, made before any evaluation output from the models under test was seen:
+- **Ceiling rule.** Each model is *held* (C beats A in every draw), *inconclusive at the ceiling* (every draw where C does not beat A is a tie with A at 35 or 36 of 36), or *not held* (anything else, including any draw where C is below A). Overall: held if both models hold, not held if either is not held, otherwise inconclusive at the ceiling. The strict criterion is unchanged; the rule stops a tie at the top from reading as a negative finding. `analysis.primary_verdict` and `overall_verdict` implement it.
+- **Headline secondary.** Luna's arm C against sol's arm A: financial-correct counts, paired gains, losses and ties, usage-priced cost, cost per correct decision and cost ratio. It is descriptive and has no pass or fail criterion. It appears as `headline_secondary` in the report.
+- **Proposed cap** lowered from $15.00 to $5.00. The pilot implies about $0.96 for 864 requests. The largest single request's worst case is $0.32, so the guard would stop only once accounted spend passed about $4.68, roughly five times the expected cost. A guard stop would end this one-shot run.
+- The dispatcher's accepted checkpoint `BASE` moved from `ad4e539` to `cfb0a11`. From the old base, the gold-check files fell outside the allowed set, so the checkout check would have refused the run.
+
+**Frozen identities** (`proposals/evaluation-r1`):
+- Proposal digest: `c063d15506e3ade1d9af781274f6d74d29261e3b9a9764df39da8782b2977616`
+- Manifest file SHA-256: `6b4400c31de6a5dd2f888fc32e6f856830dc980270da139607ace7acd4b0873e`
+- Bodies digest: `7af5304e816907f33f9f63af2f4a03fa47f03046e9e717fcfe521c51fb20d2d1`
+- 864 requests: 36 cases × 2 models × 3 draws × 4 calls. The worst-case reserve is $133.95, with $0.32 for the largest single request.
+
+**Blockers.**
+- Owner approval of the digest, the revision of this commit, the rates (luna 0.10/0.01/0.125/0.50, sol 2.00/0.10/2.50/10.00) and the $5.00 cap.
+
+**Next steps.**
+1. The owner approves, and runs or authorizes the dispatcher with `--scope evaluation`.
+2. Offline replay and scoring with `analyze --scope evaluation`.
+
 ## Experiment 08 · independent gold check passed
 
 **Status:** gate 2 is complete. Attempt 2 of the `gemini-4-neon` check ran at `4993108` with a $9.94 allowance, the owner's go-ahead. All 36 blinded requests completed, and the mechanical review marks all 36 as agreeing. Neon reached the same decision, amount, rule tags and scored facts as the hand derivation on every case, so no case needs an owner ruling and no gold answer changes. Total gold-check spend is $2.162112 over both attempts, within the $10.00 cap. [Protocol](../experiments/workflow_decomposition/protocol.md#sequence-and-gates)
@@ -21,13 +44,7 @@
 - Rates: $3.00 input and $15.00 output per million tokens, the standard paid rates on December 1. Thinking is billed as output.
 - Frozen proposal digest `1ef9c4798c864c2f75bfe0d1f7f6e37e2e03c0606d3fdf9cbd3a6ee7385930b8`, unchanged across both attempts.
 
-**Open owner decisions before the evaluation freeze.**
-- Ceiling risk: arm A scored 10/10 for both models on the development cases, and Neon solved all 36 evaluation cases. The primary criterion, C beating A in every draw, may fail on ties.
-- Evaluation cap: about $0.96 expected at pilot rates. The cap could come down to about $3.
-
-**Next steps.**
-1. The owner decides on the ceiling risk and the evaluation cap.
-2. Freeze the evaluation proposal (864 requests) at the post-check sources, for owner approval.
+**Owner decisions that followed.** Neon solved all 36 cases, and arm A scored 10/10 for both models on the development cases. The owner therefore chose to amend the protocol with a ceiling rule and a headline secondary, then freeze; see the section above.
 
 ## Experiment 08 · development pilot sent and scored
 

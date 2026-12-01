@@ -1,5 +1,17 @@
 # Phase 0 / Phase 1 verification
 
+## Experiment 08 · protocol amended and evaluation frozen, December 1
+
+- At the owner's direction, `protocol.md` gained a ceiling rule for the primary criterion and a named headline secondary, luna C against sol A. Both were made before the freeze and before any evaluation output from the models under test. `analysis.py` implements them as `primary_verdict`, `overall_verdict` and the `headline_secondary` report block. The `held` boolean is kept.
+- The evaluation's proposed cap went from $15.00 to $5.00. The dispatcher's `BASE` checkpoint went from `ad4e539` to `cfb0a11`, so the gold-check files no longer fall outside the allowed set for the checkout.
+- `uv run --offline python -m experiments.workflow_decomposition.proposal evaluation` froze `evaluation-r1`. Proposal digest `c063d155…7616`, manifest file SHA-256 `6b4400c3…873e`, bodies digest `7af5304e…d2d1`. 864 requests, worst-case reserve $133.953672375, largest request $0.319595. The identities are entered in `APPROVALS["evaluation"]`, and `preflight("evaluation", …)` rebuilt all 864 bodies from sources and matched.
+- Tests:
+  - The mocked development run now expects luna `held`, sol `inconclusive_ceiling` (a 10 of 10 tie) and overall `inconclusive_ceiling`, and checks the headline block.
+  - `test_ceiling_rule` covers held, a tie at 36 and at 35, a tie below the ceiling, a draw where C loses, and the overall combinations.
+  - `test_frozen_evaluation_matches_sources` checks the freeze.
+- `uv run --offline pytest -q` passed 532 tests with seven fixture-dependent skips. `uv run --offline ruff check .` and `uv run --offline ruff format --check .` (259 files) passed. The README, design and progress notes were edited after that run; they are not frozen sources.
+- Not done: owner approval and the evaluation run. No evaluation request has been sent.
+
 ## Experiment 08 · gold check attempt 2, December 1
 
 - The owner gave the go-ahead for attempt 2 at `4993108` with a $9.94 allowance. The command was `uv run python -m scripts.acquire_gold_check --approval 1ef9c479… --reviewed-revision 4993108… --cap-usd 9.94 --confirm-current-standard-rates "neon 3.00/15.00" --confirm-paid-tier-billing --attempt 2`. The checkout was clean at that revision and the destination was new. The key was passed from the owner's user environment and never printed or written.

@@ -36,7 +36,7 @@ UPSTREAM = {"D": "A", "B": "X"}
 EMBED_ALLOWANCE = 16_000
 SCOPES = {
     "development": dict(split="development", draws=1, seed=8001, cap=Decimal("2.00")),
-    "evaluation": dict(split="evaluation", draws=3, seed=8008, cap=Decimal("15.00")),
+    "evaluation": dict(split="evaluation", draws=3, seed=8008, cap=Decimal("5.00")),
 }
 SOURCES = [
     "experiments/workflow_decomposition/__init__.py",

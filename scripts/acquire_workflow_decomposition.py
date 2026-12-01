@@ -34,7 +34,13 @@ from scripts.acquire_recovery import WireGuard, require
 
 # Filled when a scope is frozen: proposal digest, manifest file SHA-256, bodies digest.
 # A scope that is not listed cannot be sent.
-APPROVALS: dict[str, tuple[str, str, str]] = {}
+APPROVALS: dict[str, tuple[str, str, str]] = {
+    "evaluation": (
+        "c063d15506e3ade1d9af781274f6d74d29261e3b9a9764df39da8782b2977616",
+        "6b4400c31de6a5dd2f888fc32e6f856830dc980270da139607ace7acd4b0873e",
+        "7af5304e816907f33f9f63af2f4a03fa47f03046e9e717fcfe521c51fb20d2d1",
+    ),
+}
 # Scopes already sent once, with their digests and the revision they were sent from. Their
 # sealed ledgers replay only at that revision, since later pilot edits change the sources.
 RETIRED: dict[str, tuple[str, str, str, str]] = {
@@ -45,8 +51,9 @@ RETIRED: dict[str, tuple[str, str, str, str]] = {
         "3e6bc0f6fedd1bd4415178636a400f8d22ecc195",
     ),
 }
-# Last accepted Lab checkpoint. Only the files below may differ at the reviewed revision.
-BASE = "ad4e539"
+# Last accepted Lab checkpoint: the recorded gold check. Only the files below may differ at
+# the reviewed revision.
+BASE = "cfb0a11"
 EXTENSIONS = {
     "docs/PROGRESS.md",
     "docs/verification.md",

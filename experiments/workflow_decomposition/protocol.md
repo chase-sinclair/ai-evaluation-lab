@@ -54,6 +54,22 @@ exhausted, skipped or unsent output is incorrect.
 **Primary criterion.** Within each model, arm C's financial-correct count exceeds arm A's in
 every draw. It holds only if it holds for both models.
 
+**Ceiling rule** (amended before the evaluation freeze). Each model's result is one of three:
+
+- *held*: C exceeds A in every draw;
+- *inconclusive at the ceiling*: every draw where C does not exceed A is a tie with A at 35 or
+  36 of 36, so C had at most one case to gain;
+- *not held*: anything else, including any draw where C scores below A.
+
+Overall, the criterion holds if it holds for both models. It is not held if either model is
+not held. Otherwise it is inconclusive at the ceiling, which is reported as no measurable
+headroom, not as evidence against moving rules into code.
+
+**Headline secondary** (amended before the evaluation freeze): luna's arm C against sol's arm
+A. The report gives each one's financial-correct count, paired gains, losses and ties,
+usage-priced cost, cost per financially correct decision, and the cost ratio. It is
+descriptive and carries no pass or fail criterion.
+
 **Secondary, reported alongside:**
 
 - strict correctness (decision, amount and the exact set of triggered rules) and decision-only
@@ -104,6 +120,20 @@ replays only at that revision. One change followed from it:
 Not changed: the critique task, the output limit and the primary criterion. Luna's critique
 moved D01 from the correct $47.36 to the $50.00 meal cap. R05 already says a deduction
 applies only above the cap, so tuning the critique prompt to this one case would favour arm D.
+
+## Amendments before the evaluation freeze
+
+Made on December 1, after the independent gold check and before any evaluation request.
+No evaluation output from the models under test had been seen.
+
+- **Ceiling rule.** In the pilot, arm A scored 10 of 10 for both models, and the independent
+  check solved all 36 evaluation cases. A tie at the top would otherwise read as the criterion
+  failing. The strict criterion itself is unchanged; the rule only separates a tie at the
+  ceiling from a real shortfall.
+- **Headline secondary.** Luna's arm C against sol's arm A, with cost per correct decision.
+  It was already a reported pair, and it is now named in advance as the headline comparison.
+- **Proposed cap** lowered from $15.00 to $5.00. The pilot implies about $0.96 for 864
+  requests. A guard stop ends this one-shot run, so the cap keeps about five times that.
 
 ## Limitations
 
