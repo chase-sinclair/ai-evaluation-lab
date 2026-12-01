@@ -8,7 +8,7 @@
   - manifest file SHA-256 `2e4cca44792366cf38b95875c53e92476b143a488fb75a6b345732ac9ffa98a2`;
   - bodies digest `9747d2c60c1472d15a25b3745a8e8c6c5bac6b141b13f33235bd429f3bb8b051`;
   - 36 requests and a $19.117365 worst-case reserve.
-- SUITE_RESULT
+- `uv run --offline pytest tests/test_gold_check.py -q` passed 52 tests. `uv run --offline pytest -q` passed 527 tests with seven fixture-dependent skips; the fixture-dependent tests don't touch the gold check. `uv run --offline ruff check .`, `uv run --offline ruff format --check .` (259 files) and `git diff --check` passed.
 
 ## Experiment 08 · independent gold check, offline build and freeze, December 1
 
