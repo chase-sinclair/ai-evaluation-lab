@@ -1,0 +1,301 @@
+{
+  "version": "redwood-gold-check-r1",
+  "purpose": "Independent check of the E01-E36 gold facts and decisions",
+  "result_directory": "results/redwood-gold-check-r1",
+  "model": "gemini-4-carbon",
+  "endpoint": "https://generativelanguage.googleapis.com/v1beta/interactions",
+  "api_revision": "2026-05-20",
+  "thinking_level": "high",
+  "output_per_request": 32768,
+  "store": false,
+  "draws": 1,
+  "retries": 0,
+  "http_timeout_seconds": {
+    "read": 900,
+    "connect": 10,
+    "write": 30,
+    "pool": 10
+  },
+  "blinding": "claim note, receipt and metadata only; no case ID, gold or derivation",
+  "cases_sha256": "37c84d0529b4e16e364f0f896b78914442592593b243cdef79f7789e30af5d8f",
+  "manual_sha256": "f4f3a8c03a17a13635242d7aedbe155d71cc5cf28bf8826379cff8a3d5bf066c",
+  "request_ceiling": 36,
+  "requests": [
+    {
+      "id": "E01-gold",
+      "case": "E01",
+      "body_hash": "546c4b4559f8bbde370a5a4d1f3c9f2180392c4895f2af26971b51801bd42615",
+      "input_bound": 13246,
+      "worst_case_usd": "0.708344"
+    },
+    {
+      "id": "E02-gold",
+      "case": "E02",
+      "body_hash": "bd87376396de2049096d7e9235174e654c5b19d942d1284f73d5a325a85c44b2",
+      "input_bound": 13253,
+      "worst_case_usd": "0.708372"
+    },
+    {
+      "id": "E03-gold",
+      "case": "E03",
+      "body_hash": "04652bf351710453b9a71d493f6fd6487af2b046b9f91626ffc5d5ca98bfa7ef",
+      "input_bound": 12968,
+      "worst_case_usd": "0.707232"
+    },
+    {
+      "id": "E04-gold",
+      "case": "E04",
+      "body_hash": "adef8ed540e02fd73ec04fc3b71ec3af8bbd1a01ed3a5e0cba1d8d2e42073fef",
+      "input_bound": 13271,
+      "worst_case_usd": "0.708444"
+    },
+    {
+      "id": "E05-gold",
+      "case": "E05",
+      "body_hash": "01f31783de768a01fbfc6a4b6530dd1874da869fa15a0d5f34931f2907cc5ac7",
+      "input_bound": 13236,
+      "worst_case_usd": "0.708304"
+    },
+    {
+      "id": "E06-gold",
+      "case": "E06",
+      "body_hash": "626a7639aa4500b39b7fe0d6a39ca594cbdb90f2fca0de5ddaafd84f214322fe",
+      "input_bound": 13224,
+      "worst_case_usd": "0.708256"
+    },
+    {
+      "id": "E07-gold",
+      "case": "E07",
+      "body_hash": "9e6ae8d24ec0cbd260e8d3dfd6a12b02153493c9194869e69719c6f223620857",
+      "input_bound": 13080,
+      "worst_case_usd": "0.70768"
+    },
+    {
+      "id": "E08-gold",
+      "case": "E08",
+      "body_hash": "f3a213e64cdb87bdae8a4c97603ae4221e3eeaf603d0614606ebdc2120987c5a",
+      "input_bound": 13169,
+      "worst_case_usd": "0.708036"
+    },
+    {
+      "id": "E09-gold",
+      "case": "E09",
+      "body_hash": "7586bc476d754f52475baf48e529183586b9d9c240bb99dc047521c165625744",
+      "input_bound": 13106,
+      "worst_case_usd": "0.707784"
+    },
+    {
+      "id": "E10-gold",
+      "case": "E10",
+      "body_hash": "8e7c9811597a8a55d23fd3cce7d7fbf84258034aadf9aea1239edf0da50bfd67",
+      "input_bound": 13331,
+      "worst_case_usd": "0.708684"
+    },
+    {
+      "id": "E11-gold",
+      "case": "E11",
+      "body_hash": "aa22e77f738d683704f0417488c580081df95487b55ba67deefa0cca4cd32946",
+      "input_bound": 13031,
+      "worst_case_usd": "0.707484"
+    },
+    {
+      "id": "E12-gold",
+      "case": "E12",
+      "body_hash": "2c85a15262571355293cd7344335d8a612d284bb64d7c11fb653889273b87a99",
+      "input_bound": 13246,
+      "worst_case_usd": "0.708344"
+    },
+    {
+      "id": "E13-gold",
+      "case": "E13",
+      "body_hash": "e089ddd499c88736db6d3dc70df5e6e7b2a007304e22235e0d79c367cab060fa",
+      "input_bound": 13261,
+      "worst_case_usd": "0.708404"
+    },
+    {
+      "id": "E14-gold",
+      "case": "E14",
+      "body_hash": "37698ed49a8dc95d0f5a580f3ad61a11f78f925aa7a61ea35f8041b5bbddc7a3",
+      "input_bound": 13216,
+      "worst_case_usd": "0.708224"
+    },
+    {
+      "id": "E15-gold",
+      "case": "E15",
+      "body_hash": "eeeab02cbdb4777f93ccd0c05d8504b437d6ba6754cb3aa728c77bc6089f900b",
+      "input_bound": 13544,
+      "worst_case_usd": "0.709536"
+    },
+    {
+      "id": "E16-gold",
+      "case": "E16",
+      "body_hash": "66f67cf305899e8ad531400c7c5df4a7ac2513417fb79791bc9158a180ca4f06",
+      "input_bound": 13268,
+      "worst_case_usd": "0.708432"
+    },
+    {
+      "id": "E17-gold",
+      "case": "E17",
+      "body_hash": "85a2949bb6c1d7dd2ecd46f3086ba2ee813dde9c42d666642f9a820d2bc16dc7",
+      "input_bound": 13249,
+      "worst_case_usd": "0.708356"
+    },
+    {
+      "id": "E18-gold",
+      "case": "E18",
+      "body_hash": "383de3ade8531b1a309a92dc36105dbfe53b0369033e856daf241219afed3836",
+      "input_bound": 13297,
+      "worst_case_usd": "0.708548"
+    },
+    {
+      "id": "E19-gold",
+      "case": "E19",
+      "body_hash": "ce230f54d525e9e81937deda7825b493057b6e54ac17ae1a2519fa1f9f3a4b91",
+      "input_bound": 13207,
+      "worst_case_usd": "0.708188"
+    },
+    {
+      "id": "E20-gold",
+      "case": "E20",
+      "body_hash": "8edee9a013001e0ef178c822646464f5aae9d32a338cabdeaaaf0c8952362b0f",
+      "input_bound": 13181,
+      "worst_case_usd": "0.708084"
+    },
+    {
+      "id": "E21-gold",
+      "case": "E21",
+      "body_hash": "72007c85aee9e3a0e1ac38d7c564bcabcaefaade53f205fdd39b47f6d4bc266b",
+      "input_bound": 13063,
+      "worst_case_usd": "0.707612"
+    },
+    {
+      "id": "E22-gold",
+      "case": "E22",
+      "body_hash": "83434b50d21899d185264bf6e85d0e581025568ead0746e19cf07ef0e71115c3",
+      "input_bound": 13200,
+      "worst_case_usd": "0.70816"
+    },
+    {
+      "id": "E23-gold",
+      "case": "E23",
+      "body_hash": "756d6252b03a35e5e2b4bb98261346a9a107f660bc0565fd09f9fc65202cf366",
+      "input_bound": 13220,
+      "worst_case_usd": "0.70824"
+    },
+    {
+      "id": "E24-gold",
+      "case": "E24",
+      "body_hash": "0899a07501701c76a9d1a4772f2db18724c6825348ac1ef9e320067aa64ef946",
+      "input_bound": 13016,
+      "worst_case_usd": "0.707424"
+    },
+    {
+      "id": "E25-gold",
+      "case": "E25",
+      "body_hash": "b3f6f78af7b493f2f0734c3e148a724b70a30270a87e7f2b3bac3191d836660c",
+      "input_bound": 13053,
+      "worst_case_usd": "0.707572"
+    },
+    {
+      "id": "E26-gold",
+      "case": "E26",
+      "body_hash": "c586da2281a91c8552c2ed12d38cc75c27f00ce068539c1a3fbfe39568d06de9",
+      "input_bound": 12980,
+      "worst_case_usd": "0.70728"
+    },
+    {
+      "id": "E27-gold",
+      "case": "E27",
+      "body_hash": "b1454ebe84df3b4d2c359e90805c672f7e7619f623419a62c8ff312ada4e22da",
+      "input_bound": 13086,
+      "worst_case_usd": "0.707704"
+    },
+    {
+      "id": "E28-gold",
+      "case": "E28",
+      "body_hash": "6fdc3f3f37eab3998f1154833a2ec912e380653dbcf2d1354d0ffe2200770838",
+      "input_bound": 13162,
+      "worst_case_usd": "0.708008"
+    },
+    {
+      "id": "E29-gold",
+      "case": "E29",
+      "body_hash": "97c37d24be79fcbfeac9d3b5371808fa15090b303baff551caa9cffa36db7730",
+      "input_bound": 13102,
+      "worst_case_usd": "0.707768"
+    },
+    {
+      "id": "E30-gold",
+      "case": "E30",
+      "body_hash": "5b83f58ad31dac9359a98186a62e9ca96b71138c8ff2f9b2ff92a214ec93aac8",
+      "input_bound": 13233,
+      "worst_case_usd": "0.708292"
+    },
+    {
+      "id": "E31-gold",
+      "case": "E31",
+      "body_hash": "239efa59794d72d377cd195c4db0a234a0628fa5b4852aae2caade85f040e36e",
+      "input_bound": 13110,
+      "worst_case_usd": "0.7078"
+    },
+    {
+      "id": "E32-gold",
+      "case": "E32",
+      "body_hash": "88b6ae2457b06e2ce39651b16125dd4847769503aad62e9af09eab7cf550e85e",
+      "input_bound": 13201,
+      "worst_case_usd": "0.708164"
+    },
+    {
+      "id": "E33-gold",
+      "case": "E33",
+      "body_hash": "c5b08c92e98e794c8a0213002e193627c8d5dae9e726d109538c6c0b839e0c86",
+      "input_bound": 13033,
+      "worst_case_usd": "0.707492"
+    },
+    {
+      "id": "E34-gold",
+      "case": "E34",
+      "body_hash": "1c34b0331ae232c8f862335db175618bbcc95a1607ef24476fb9981c5950ea08",
+      "input_bound": 13231,
+      "worst_case_usd": "0.708284"
+    },
+    {
+      "id": "E35-gold",
+      "case": "E35",
+      "body_hash": "08db66b4d9412b3912f94e5eee0d05e9aab004757d218bc4f27516cb7dce34d1",
+      "input_bound": 13156,
+      "worst_case_usd": "0.707984"
+    },
+    {
+      "id": "E36-gold",
+      "case": "E36",
+      "body_hash": "cf4775fba4ce135a289522ce38ba57e02b231b49db6ebcfcfd9591868a8bcf53",
+      "input_bound": 13057,
+      "worst_case_usd": "0.707588"
+    }
+  ],
+  "bodies_sha256": "6c94b2684ab4972f9194f105f2c06b801cd9fb3d4ed6728c75d32232d02655b1",
+  "usd_per_million": {
+    "input": "4.00",
+    "output": "20.00"
+  },
+  "pricing_date": "2026-12-01",
+  "pricing_source": "https://aistudio.google.com/docs/pricing",
+  "pricing_rule": "billed output = total_tokens - total_input_tokens, at the output rate",
+  "worst_case_reserve_usd": "25.490108",
+  "spending_guard": "send only if accounted spend plus this request's worst case <= cap",
+  "proposed_cap_usd": "15.00",
+  "adjudication": "the owner decides every disagreement; no model edits gold",
+  "source_sha256": {
+    "experiments/workflow_decomposition/gold_check.py": "e90bbc9f3ee75c136900971af9f5cd50f99acc59ba8e1a141ad302a8efaa8fed",
+    "experiments/workflow_decomposition/prompts.py": "841e3e4508826511b2b584033e3d321cd85d81fd0056376cc8cac50809da0f5d",
+    "experiments/workflow_decomposition/schema.py": "14f7e717873313ec65578cb10ed2d495d48c530f83d93e4b4853a29bc38e36a1",
+    "experiments/workflow_decomposition/cases.py": "6e7e9e2d89b3028938db410bdfecd97c66f69e13595dc65df695c2b8da1028b1",
+    "experiments/workflow_decomposition/grader.py": "d8dc827762961e14e9d067c31f040566fbc48b76444aa5b8a9b127ffddd83fb3",
+    "experiments/workflow_decomposition/policy_engine.py": "069f6ec20838c64cce71360023512b41896d8da63c8705774d56b0dd42535db3",
+    "experiments/workflow_decomposition/facts.md": "95f89c7e3461af36e37abd3387219f6eea941037b25686b812d4cb06f519122a",
+    "experiments/workflow_decomposition/policy.md": "6b88c3885527fe5f9e5cfe6116d40d5e83acdcb353d1633f58cce3ad1eefb700",
+    "experiments/workflow_decomposition/eval_cases.yaml": "7254fbe094f163a16bc3c37314788802ba49601394efb8be09ff8587eef60553"
+  },
+  "proposal_digest": "72431fb643e717d712993c88c7f2d4b5f0f52c0195c5d47e4763becfaef1cf46"
+}

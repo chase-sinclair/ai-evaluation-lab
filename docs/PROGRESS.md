@@ -1,5 +1,32 @@
 # Progress — December 1, 2026
 
+## Experiment 08 · independent gold check frozen
+
+**Status:** the owner chose a Gemini model for gate 3. The check is built offline and frozen, and awaits owner approval and a Gemini key. No Gemini request has been sent. [Protocol](../experiments/workflow_decomposition/protocol.md#sequence-and-gates)
+
+**Design.**
+- Model `gemini-4-carbon`, which Google's model page calls its most capable reasoning model, at thinking level high, through the Interactions API with `store: false`. It is outside the GPT family under test and was not involved in writing the cases.
+- One blinded request per evaluation case, 36 in all, with no retries. Each request carries the manual, the employee note, the receipt and the claim metadata. No case ID, gold fact, gold decision or derivation is sent. The model returns its working, the claim facts and the decision under a JSON schema.
+- Review is mechanical. Each case is marked as agreeing; differing only in facts that do not change the decision; differing only in rule tags; or disagreeing in reading, application or both. A reading disagreement means different facts from which the policy engine reproduces the model's decision. An application disagreement means the same facts and a different decision. Every case that does not fully agree goes to the owner in `review.md`, with both derivations. Only the owner decides whether a gold answer changes.
+- Rates: $4.00 input and $20.00 output per million tokens. These are the standard paid rates effective December 1, double the November rates. Thinking is billed as output, and the documented output cap of 32,768 tokens includes thinking. Billed output is priced as `total_tokens − total_input_tokens`, and cached input at the full rate.
+
+**Frozen identities.**
+- Proposal digest: `72431fb643e717d712993c88c7f2d4b5f0f52c0195c5d47e4763becfaef1cf46`
+- Manifest file SHA-256: `119d1cb2015ceb4f63abff8ec82a4ea0ffce84e20b12a0980213f8b2fc480235`
+- Bodies digest: `6c94b2684ab4972f9194f105f2c06b801cd9fb3d4ed6728c75d32232d02655b1`
+- 36 requests. The worst-case reserve is $25.49, with $0.71 for the largest single request. Expected cost is about $3–8, depending on thinking length. The proposed cap is $15.00.
+
+**Unverified until the first live request.** Google's pages document the Interactions API's fields but not its 4xx error body. They also don't say whether `store` defaults to true, which is why it is set false. A rejected request or an unexpected response shape fails closed after at most one charged request, and the check would need a new freeze.
+
+**Blockers.**
+- The owner creates `GEMINI_API_KEY` in a Google Cloud project with billing enabled. Gemini 4 Carbon has no free tier.
+- Owner approval of the digest, revision, rates and cap.
+
+**Next steps.**
+1. Owner approves, and runs or authorizes the dispatcher.
+2. Offline review. The owner rules on each flagged case, and any gold change is recorded with its reason.
+3. Freeze the evaluation proposal at the post-check sources.
+
 ## Experiment 08 · development pilot sent and scored
 
 **Status:** the owner approved the pilot at `3e6bc0f` with a $2.00 cap. All 80 requests completed: no failures, output exhaustions, skips or guard stops. Usage-priced cost was $0.088641030. One manual clarification followed. The independent gold check is the next gate. [Protocol](../experiments/workflow_decomposition/protocol.md#changes-from-the-development-pilot)

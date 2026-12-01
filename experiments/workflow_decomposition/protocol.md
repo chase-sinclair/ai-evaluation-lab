@@ -74,7 +74,12 @@ Bucket-level counts are descriptive. With 36 cases they support no claims on the
 1. **Development pilot.** 10 cases × 2 models × 4 calls = 80 requests, one draw. Owner
    approves the frozen digest and cap first. Its outputs may change prompts, output limits and
    the manual's wording. They may not change evaluation cases or gold answers.
-2. **Independent gold check** of the evaluation cases from the manual alone.
+2. **Independent gold check** of the evaluation cases from the manual alone. The owner chose
+   `gemini-4-carbon`, outside the matrix's model family, at thinking level high. It gets one
+   blinded request per case with the manual, note, receipt and metadata, and returns its
+   working, facts and decision. `gold_check.py` compares them mechanically. The owner rules
+   on every disagreement, and only the owner may change a gold answer. A changed gold answer
+   is recorded with the reason before the evaluation freeze.
 3. **Evaluation freeze.** 36 cases × 2 models × 3 draws × 4 calls = 864 requests. Owner
    approves the digest, revision, current rates and cap.
 4. **One-shot run, sealed.** No retries, no resumption. A guard stop leaves later units unsent.

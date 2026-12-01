@@ -1,5 +1,28 @@
 # Phase 0 / Phase 1 verification
 
+## Experiment 08 · independent gold check, offline build and freeze, December 1
+
+- Built `experiments/workflow_decomposition/gold_check.py` and `scripts/acquire_gold_check.py`. The API shape, rates, thinking levels, output cap and data-use terms come from Google's Interactions API, thinking, structured-output, models, pricing and terms pages, read on December 1. The pages don't document the 4xx error body or the default for `store`.
+- Froze the check with `uv run --offline python -m experiments.workflow_decomposition.gold_check freeze`:
+  - proposal digest `72431fb643e717d712993c88c7f2d4b5f0f52c0195c5d47e4763becfaef1cf46`;
+  - manifest file SHA-256 `119d1cb2015ceb4f63abff8ec82a4ea0ffce84e20b12a0980213f8b2fc480235`;
+  - bodies digest `6c94b2684ab4972f9194f105f2c06b801cd9fb3d4ed6728c75d32232d02655b1`;
+  - 36 requests and a $25.490108 worst-case reserve.
+
+  The dispatcher preflight rebuilds and matches it.
+- `uv run --offline pytest tests/test_gold_check.py -q` passed 52 tests. They cover:
+  - blinding, with no case ID, derivation or gold facts in any body;
+  - each case's gold answer fitting the provider schema;
+  - deterministic freezing;
+  - usage pricing with thinking counted as output, and rejection of inconsistent usage;
+  - ignoring thought steps;
+  - verdict classes;
+  - mocked runs with clean, incomplete, duplicate-ID, wrong-model, output-overrun, HTTP 503 and spending-guard paths, each followed by a sealed review;
+  - wire-body and tamper refusals, and budget and transport refusals;
+  - that the key never reaches the ledger.
+- `uv run --offline pytest -q` passed 527 tests with seven fixture-dependent skips. With `FINOPS_VERIFIED_ROOT=.verification/finops-verified`, all 534 passed. `uv run --offline ruff check .`, `uv run --offline ruff format --check .` (259 files) and `git diff --check` passed.
+- Not done: any Gemini request. No Gemini key is configured here, and the owner has not yet approved the check.
+
 ## Experiment 08 · development pilot, December 1
 
 - The owner approved proposal digest `a423c2275e5200c2b9d868096aa62a1f4df63060d82a005b02a446ee2c97d20b`, revision `3e6bc0f`, a $2.00 cap and 80 requests. Before sending, the checkout was clean at that revision, the key was present in the owner's environment, and the published standard rates matched the frozen table.

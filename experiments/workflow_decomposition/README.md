@@ -16,6 +16,7 @@ and the pre-registered [protocol](protocol.md).
 | `proposal.py` | Deterministic schedule and manifest freezer |
 | `analysis.py` | Sealed-ledger replay, Arm C materialization and the report |
 | `../../scripts/acquire_workflow_decomposition.py` | One-shot dispatcher, refused without an approved frozen scope |
+| `gold_check.py`, `../../scripts/acquire_gold_check.py` | Independent gold check by `gemini-4-carbon`: freezer, review and one-shot dispatcher |
 
 ## Offline commands
 
@@ -51,3 +52,20 @@ uv run --offline python -m experiments.workflow_decomposition analyze results/re
 ```
 
 Results stay under `results/`, which Git ignores.
+
+## Independent gold check (owner only)
+
+The owner sets `GEMINI_API_KEY` from a Google Cloud project with billing enabled. Gemini 4
+Carbon has no free tier, and paid-tier prompts are not used for training. From a clean
+checkout at the reviewed revision:
+
+```powershell
+uv run python -m scripts.acquire_gold_check --approval <digest> --reviewed-revision <sha> --cap-usd 15.00 --confirm-current-standard-rates "carbon 4.00/20.00" --confirm-paid-tier-billing
+```
+
+Review is offline. It verifies the seal and writes `review.md` beside the ledger, with both
+derivations for every case that does not fully agree:
+
+```powershell
+uv run --offline python -m experiments.workflow_decomposition.gold_check review results/redwood-gold-check-r1
+```

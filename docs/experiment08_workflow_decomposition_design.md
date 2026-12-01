@@ -1,8 +1,8 @@
 # Experiment 08 design · where should policy logic live?
 
 **Status:** development pilot sent and scored on December 1 (80 of 80 completed, $0.0886).
-One manual clarification followed. The independent gold check is next. No evaluation request
-has been sent. [Protocol](../experiments/workflow_decomposition/protocol.md) · [Package](../experiments/workflow_decomposition/README.md)
+One manual clarification followed. The independent gold check by `gemini-4-carbon` is
+frozen and awaits owner approval. No evaluation request has been sent. [Protocol](../experiments/workflow_decomposition/protocol.md) · [Package](../experiments/workflow_decomposition/README.md)
 
 The number 08 is the Lab's internal sequence; 07 is the Claude replication. Portfolio
 numbering is decided at publication.
@@ -85,7 +85,8 @@ The largest single request's worst case is $0.32.
 2. Development pilot. Prompts, output limits and manual wording may change from its results.
    Cases and gold answers may not.
 3. Independent gold check of E01–E36 from the manual alone, by the owner or a model from a
-   family outside the matrix. Claude wrote the cases, so it cannot do this check.
+   family outside the matrix. Claude wrote the cases, so it cannot do this check. The owner
+   chose `gemini-4-carbon`; the owner rules on every disagreement.
 4. Freeze the evaluation proposal; owner approves digest, revision, rates and cap.
 5. One-shot sealed run, then offline replay and scoring.
 
