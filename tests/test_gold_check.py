@@ -66,7 +66,7 @@ def test_charge_prices_thinking_as_output_and_rejects_bad_usage():
     ) | dict(total_tokens=7500)
     cost, billed_in, billed_out = gc.charge({"usage": usage})
     assert (billed_in, billed_out) == (4000, 3500)
-    assert cost == Decimal("0.086")
+    assert cost == Decimal("0.0645")
     with pytest.raises(ValueError, match="usage arithmetic"):
         gc.charge({"usage": usage | {"total_tokens": 7000}})
     with pytest.raises(ValueError, match="usage fields"):
@@ -171,7 +171,7 @@ def test_clean_mock_run_seals_and_reviews(tmp_path, monkeypatch):
     seal = json.loads((dest / "seal.json").read_text())
     assert seal["finished"] == 36 and seal["failure"] is None
     assert (
-        Decimal(seal["accounted_usd"]) == 36 * (Decimal("3900") * 4 + Decimal("3000") * 20) / 10**6
+        Decimal(seal["accounted_usd"]) == 36 * (Decimal("3900") * 3 + Decimal("3000") * 15) / 10**6
     )
     out = gc.review(dest, frozen=FROZEN)
     assert out["summary"]["verdicts"] == {"agree": 35, "disagree_application": 1}

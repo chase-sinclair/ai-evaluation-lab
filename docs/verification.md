@@ -1,5 +1,15 @@
 # Phase 0 / Phase 1 verification
 
+## Experiment 08 · gold check switched to Gemini 4 Neon, December 1
+
+- At the owner's request, the check now uses `gemini-4-neon` at $3.00 input and $15.00 output per million tokens. The thinking level stays high, and the output cap stays 32,768 tokens, below Neon's 65,536 foreground ceiling. The proposed cap is now $10.00. The blinded bodies are otherwise unchanged. The Carbon freeze `72431fb…` at `8ffeb1b` was never sent, and its files are removed.
+- Refroze with `uv run --offline python -m experiments.workflow_decomposition.gold_check freeze`:
+  - proposal digest `1ef9c4798c864c2f75bfe0d1f7f6e37e2e03c0606d3fdf9cbd3a6ee7385930b8`;
+  - manifest file SHA-256 `2e4cca44792366cf38b95875c53e92476b143a488fb75a6b345732ac9ffa98a2`;
+  - bodies digest `9747d2c60c1472d15a25b3745a8e8c6c5bac6b141b13f33235bd429f3bb8b051`;
+  - 36 requests and a $19.117365 worst-case reserve.
+- SUITE_RESULT
+
 ## Experiment 08 · independent gold check, offline build and freeze, December 1
 
 - Built `experiments/workflow_decomposition/gold_check.py` and `scripts/acquire_gold_check.py`. The API shape, rates, thinking levels, output cap and data-use terms come from Google's Interactions API, thinking, structured-output, models, pricing and terms pages, read on December 1. The pages don't document the 4xx error body or the default for `store`.

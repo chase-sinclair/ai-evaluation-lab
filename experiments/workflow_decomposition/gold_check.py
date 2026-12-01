@@ -1,7 +1,7 @@
 """Independent gold check of the evaluation cases by a model outside the matrix.
 
 Claude wrote the manual, the cases and the hand derivations, so it cannot check them. This
-module freezes one blinded request per evaluation case for `gemini-4-carbon`. Each request
+module freezes one blinded request per evaluation case for `gemini-4-neon`. Each request
 carries the manual and the claim exactly as arm A sees them, and nothing else. The model
 returns its working, the claim facts and the decision.
 
@@ -31,19 +31,20 @@ HERE = Path(__file__).parent
 REPO = HERE.parents[1]
 NAME = "redwood-gold-check-r1"
 FROZEN = HERE / "proposals" / "gold-check-r1"
-MODEL = "gemini-4-carbon"
+MODEL = "gemini-4-neon"
 URL = "https://generativelanguage.googleapis.com/v1beta/interactions"
 MODEL_URL = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}"
 API_REVISION = "2026-05-20"
 THINKING = "high"
-# The documented non-streaming ceiling for gemini-4-carbon. It covers thinking and output.
+# Half of gemini-4-neon's documented 65,536-token foreground ceiling. It covers thinking
+# and output, and keeps the per-request worst case low.
 OUTPUT = 32_768
 # Standard paid tier, USD per million tokens, effective December 1, 2026. Thinking is billed
 # as output. Cached input is priced at the full input rate, which can only overstate cost.
-RATES = {"input": Decimal("4.00"), "output": Decimal("20.00")}
+RATES = {"input": Decimal("3.00"), "output": Decimal("15.00")}
 PRICING_DATE = "2026-12-01"
 PRICING_SOURCE = "https://aistudio.google.com/docs/pricing"
-CAP = Decimal("15.00")
+CAP = Decimal("10.00")
 SOURCES = [
     "experiments/workflow_decomposition/gold_check.py",
     "experiments/workflow_decomposition/prompts.py",

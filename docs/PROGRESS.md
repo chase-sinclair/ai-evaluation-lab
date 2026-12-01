@@ -2,24 +2,24 @@
 
 ## Experiment 08 · independent gold check frozen
 
-**Status:** the owner chose a Gemini model for gate 3. The check is built offline and frozen, and awaits owner approval and a Gemini key. No Gemini request has been sent. [Protocol](../experiments/workflow_decomposition/protocol.md#sequence-and-gates)
+**Status:** the owner chose a Gemini model for gate 3, then asked for `gemini-4-neon` in place of `gemini-4-carbon`. The check is refrozen for Neon and awaits owner approval and a Gemini key. The Carbon freeze at `8ffeb1b` was never sent and is superseded. No Gemini request has been sent. [Protocol](../experiments/workflow_decomposition/protocol.md#sequence-and-gates)
 
 **Design.**
-- Model `gemini-4-carbon`, which Google's model page calls its most capable reasoning model, at thinking level high, through the Interactions API with `store: false`. It is outside the GPT family under test and was not involved in writing the cases.
+- Model `gemini-4-neon` at thinking level high, through the Interactions API with `store: false`. It is outside the GPT family under test and was not involved in writing the cases. Google's model page calls Carbon, not Neon, its most capable reasoning model; Neon costs 25% less.
 - One blinded request per evaluation case, 36 in all, with no retries. Each request carries the manual, the employee note, the receipt and the claim metadata. No case ID, gold fact, gold decision or derivation is sent. The model returns its working, the claim facts and the decision under a JSON schema.
 - Review is mechanical. Each case is marked as agreeing; differing only in facts that do not change the decision; differing only in rule tags; or disagreeing in reading, application or both. A reading disagreement means different facts from which the policy engine reproduces the model's decision. An application disagreement means the same facts and a different decision. Every case that does not fully agree goes to the owner in `review.md`, with both derivations. Only the owner decides whether a gold answer changes.
-- Rates: $4.00 input and $20.00 output per million tokens. These are the standard paid rates effective December 1, double the November rates. Thinking is billed as output, and the documented output cap of 32,768 tokens includes thinking. Billed output is priced as `total_tokens − total_input_tokens`, and cached input at the full rate.
+- Rates: $3.00 input and $15.00 output per million tokens, the standard paid rates on December 1. Thinking is billed as output. The output cap of 32,768 tokens includes thinking. It is half of Neon's 65,536-token foreground ceiling, which keeps the per-request worst case low. Billed output is priced as `total_tokens − total_input_tokens`, and cached input at the full rate.
 
 **Frozen identities.**
-- Proposal digest: `72431fb643e717d712993c88c7f2d4b5f0f52c0195c5d47e4763becfaef1cf46`
-- Manifest file SHA-256: `119d1cb2015ceb4f63abff8ec82a4ea0ffce84e20b12a0980213f8b2fc480235`
-- Bodies digest: `6c94b2684ab4972f9194f105f2c06b801cd9fb3d4ed6728c75d32232d02655b1`
-- 36 requests. The worst-case reserve is $25.49, with $0.71 for the largest single request. Expected cost is about $3–8, depending on thinking length. The proposed cap is $15.00.
+- Proposal digest: `1ef9c4798c864c2f75bfe0d1f7f6e37e2e03c0606d3fdf9cbd3a6ee7385930b8`
+- Manifest file SHA-256: `2e4cca44792366cf38b95875c53e92476b143a488fb75a6b345732ac9ffa98a2`
+- Bodies digest: `9747d2c60c1472d15a25b3745a8e8c6c5bac6b141b13f33235bd429f3bb8b051`
+- 36 requests. The worst-case reserve is $19.12, with $0.53 for the largest single request. Expected cost is about $2–6, depending on thinking length. The proposed cap is $10.00.
 
 **Unverified until the first live request.** Google's pages document the Interactions API's fields but not its 4xx error body. They also don't say whether `store` defaults to true, which is why it is set false. A rejected request or an unexpected response shape fails closed after at most one charged request, and the check would need a new freeze.
 
 **Blockers.**
-- The owner creates `GEMINI_API_KEY` in a Google Cloud project with billing enabled. Gemini 4 Carbon has no free tier.
+- The owner creates `GEMINI_API_KEY` in a Google Cloud project with billing enabled. Gemini 4 Neon has no free tier.
 - Owner approval of the digest, revision, rates and cap.
 
 **Next steps.**

@@ -1,4 +1,4 @@
-"""One-shot independent gold check of E01-E36 by gemini-4-carbon. Review is separate.
+"""One-shot independent gold check of E01-E36 by gemini-4-neon. Review is separate.
 
 Sends each frozen request once, in order, with no retries. Before each request, the
 accounted spend plus that request's worst-case cost must stay within the approved cap. The
@@ -34,9 +34,9 @@ from experiments.workflow_decomposition.gold_check import (
 
 # Filled when the check is frozen: proposal digest, manifest file SHA-256, bodies digest.
 APPROVAL: tuple[str, str, str] = (
-    "72431fb643e717d712993c88c7f2d4b5f0f52c0195c5d47e4763becfaef1cf46",
-    "119d1cb2015ceb4f63abff8ec82a4ea0ffce84e20b12a0980213f8b2fc480235",
-    "6c94b2684ab4972f9194f105f2c06b801cd9fb3d4ed6728c75d32232d02655b1",
+    "1ef9c4798c864c2f75bfe0d1f7f6e37e2e03c0606d3fdf9cbd3a6ee7385930b8",
+    "2e4cca44792366cf38b95875c53e92476b143a488fb75a6b345732ac9ffa98a2",
+    "9747d2c60c1472d15a25b3745a8e8c6c5bac6b141b13f33235bd429f3bb8b051",
 )
 # Last accepted checkpoint. Only the files below may differ at the reviewed revision.
 BASE = "92f2973"
@@ -243,7 +243,7 @@ if __name__ == "__main__":
     parser.add_argument("--reviewed-revision", required=True)
     parser.add_argument("--cap-usd", type=Decimal, required=True)
     parser.add_argument(
-        "--confirm-current-standard-rates", required=True, choices=["carbon 4.00/20.00"]
+        "--confirm-current-standard-rates", required=True, choices=["neon 3.00/15.00"]
     )
     parser.add_argument("--confirm-paid-tier-billing", action="store_true", required=True)
     args = parser.parse_args()

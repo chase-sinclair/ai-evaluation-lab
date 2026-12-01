@@ -2,7 +2,7 @@
   "version": "redwood-gold-check-r1",
   "purpose": "Independent check of the E01-E36 gold facts and decisions",
   "result_directory": "results/redwood-gold-check-r1",
-  "model": "gemini-4-carbon",
+  "model": "gemini-4-neon",
   "endpoint": "https://generativelanguage.googleapis.com/v1beta/interactions",
   "api_revision": "2026-05-20",
   "thinking_level": "high",
@@ -24,270 +24,270 @@
     {
       "id": "E01-gold",
       "case": "E01",
-      "body_hash": "546c4b4559f8bbde370a5a4d1f3c9f2180392c4895f2af26971b51801bd42615",
-      "input_bound": 13246,
-      "worst_case_usd": "0.708344"
+      "body_hash": "4e13f59d13d2f9d2c3e3e462b7a05c300e41164900846f807aac255e9846d9c8",
+      "input_bound": 13244,
+      "worst_case_usd": "0.531252"
     },
     {
       "id": "E02-gold",
       "case": "E02",
-      "body_hash": "bd87376396de2049096d7e9235174e654c5b19d942d1284f73d5a325a85c44b2",
-      "input_bound": 13253,
-      "worst_case_usd": "0.708372"
+      "body_hash": "0252937e7bd3d03e13b5381180b1673b261bb3235115662b88a33d010e912e51",
+      "input_bound": 13251,
+      "worst_case_usd": "0.531273"
     },
     {
       "id": "E03-gold",
       "case": "E03",
-      "body_hash": "04652bf351710453b9a71d493f6fd6487af2b046b9f91626ffc5d5ca98bfa7ef",
-      "input_bound": 12968,
-      "worst_case_usd": "0.707232"
+      "body_hash": "2de0b3a4bed3498050e141f1e9ff92fbc42244c70259490b626ef32b325ca20b",
+      "input_bound": 12966,
+      "worst_case_usd": "0.530418"
     },
     {
       "id": "E04-gold",
       "case": "E04",
-      "body_hash": "adef8ed540e02fd73ec04fc3b71ec3af8bbd1a01ed3a5e0cba1d8d2e42073fef",
-      "input_bound": 13271,
-      "worst_case_usd": "0.708444"
+      "body_hash": "bdc9a20f135b1e738ec5293b0c06bf152e560ae3505585238a50af72555dd6de",
+      "input_bound": 13269,
+      "worst_case_usd": "0.531327"
     },
     {
       "id": "E05-gold",
       "case": "E05",
-      "body_hash": "01f31783de768a01fbfc6a4b6530dd1874da869fa15a0d5f34931f2907cc5ac7",
-      "input_bound": 13236,
-      "worst_case_usd": "0.708304"
+      "body_hash": "05d4499f1e1d54c34222de62f51e086a4d95682537cec98266420654ba2d73ab",
+      "input_bound": 13234,
+      "worst_case_usd": "0.531222"
     },
     {
       "id": "E06-gold",
       "case": "E06",
-      "body_hash": "626a7639aa4500b39b7fe0d6a39ca594cbdb90f2fca0de5ddaafd84f214322fe",
-      "input_bound": 13224,
-      "worst_case_usd": "0.708256"
+      "body_hash": "c97942ca9983924e268be00a33ade8a30f8eb429120d605ba97df6b8061a54e9",
+      "input_bound": 13222,
+      "worst_case_usd": "0.531186"
     },
     {
       "id": "E07-gold",
       "case": "E07",
-      "body_hash": "9e6ae8d24ec0cbd260e8d3dfd6a12b02153493c9194869e69719c6f223620857",
-      "input_bound": 13080,
-      "worst_case_usd": "0.70768"
+      "body_hash": "2d2d6493fe2c6feaf8d9c6579113aa9ba4ed813cb04ea1489dc18e22f816d074",
+      "input_bound": 13078,
+      "worst_case_usd": "0.530754"
     },
     {
       "id": "E08-gold",
       "case": "E08",
-      "body_hash": "f3a213e64cdb87bdae8a4c97603ae4221e3eeaf603d0614606ebdc2120987c5a",
-      "input_bound": 13169,
-      "worst_case_usd": "0.708036"
+      "body_hash": "49f6d5218016b5d6807c462ad1381db4072dc74c2bcdbd9fe902e78d277f61ef",
+      "input_bound": 13167,
+      "worst_case_usd": "0.531021"
     },
     {
       "id": "E09-gold",
       "case": "E09",
-      "body_hash": "7586bc476d754f52475baf48e529183586b9d9c240bb99dc047521c165625744",
-      "input_bound": 13106,
-      "worst_case_usd": "0.707784"
+      "body_hash": "e79411aec36cf09abb9f341153c508ca77367b5ed029227a20818ac69da3a140",
+      "input_bound": 13104,
+      "worst_case_usd": "0.530832"
     },
     {
       "id": "E10-gold",
       "case": "E10",
-      "body_hash": "8e7c9811597a8a55d23fd3cce7d7fbf84258034aadf9aea1239edf0da50bfd67",
-      "input_bound": 13331,
-      "worst_case_usd": "0.708684"
+      "body_hash": "f459832ba2425561b5b1e21104be5948b89d3e6df2feddd22b480b4746262325",
+      "input_bound": 13329,
+      "worst_case_usd": "0.531507"
     },
     {
       "id": "E11-gold",
       "case": "E11",
-      "body_hash": "aa22e77f738d683704f0417488c580081df95487b55ba67deefa0cca4cd32946",
-      "input_bound": 13031,
-      "worst_case_usd": "0.707484"
+      "body_hash": "c0ef1846e55b2df4a48298f07fa3a4dbf01899ec15f445a99e26d33d1c148b58",
+      "input_bound": 13029,
+      "worst_case_usd": "0.530607"
     },
     {
       "id": "E12-gold",
       "case": "E12",
-      "body_hash": "2c85a15262571355293cd7344335d8a612d284bb64d7c11fb653889273b87a99",
-      "input_bound": 13246,
-      "worst_case_usd": "0.708344"
+      "body_hash": "b9eca3d49613ea7e73c131a8436a595aa1936609dd1200c8920e4b6cb3036048",
+      "input_bound": 13244,
+      "worst_case_usd": "0.531252"
     },
     {
       "id": "E13-gold",
       "case": "E13",
-      "body_hash": "e089ddd499c88736db6d3dc70df5e6e7b2a007304e22235e0d79c367cab060fa",
-      "input_bound": 13261,
-      "worst_case_usd": "0.708404"
+      "body_hash": "b76e81384e04c764a2360a39587d3e8ca9582f06201a2b9dcac1886936a0ce55",
+      "input_bound": 13259,
+      "worst_case_usd": "0.531297"
     },
     {
       "id": "E14-gold",
       "case": "E14",
-      "body_hash": "37698ed49a8dc95d0f5a580f3ad61a11f78f925aa7a61ea35f8041b5bbddc7a3",
-      "input_bound": 13216,
-      "worst_case_usd": "0.708224"
+      "body_hash": "7a97317aa4ca7ef32bde2d6501a18a094714c7b77ef81cbe4d41c83cfdd61de2",
+      "input_bound": 13214,
+      "worst_case_usd": "0.531162"
     },
     {
       "id": "E15-gold",
       "case": "E15",
-      "body_hash": "eeeab02cbdb4777f93ccd0c05d8504b437d6ba6754cb3aa728c77bc6089f900b",
-      "input_bound": 13544,
-      "worst_case_usd": "0.709536"
+      "body_hash": "4f86b5cd13eac02344197a0c0141fd7e5880aba80644542cc7407586c0d85f13",
+      "input_bound": 13542,
+      "worst_case_usd": "0.532146"
     },
     {
       "id": "E16-gold",
       "case": "E16",
-      "body_hash": "66f67cf305899e8ad531400c7c5df4a7ac2513417fb79791bc9158a180ca4f06",
-      "input_bound": 13268,
-      "worst_case_usd": "0.708432"
+      "body_hash": "a485a97b2ad19c9cc005d3da524f998f2c2f5f48169a3a9ec1a082126d1c8866",
+      "input_bound": 13266,
+      "worst_case_usd": "0.531318"
     },
     {
       "id": "E17-gold",
       "case": "E17",
-      "body_hash": "85a2949bb6c1d7dd2ecd46f3086ba2ee813dde9c42d666642f9a820d2bc16dc7",
-      "input_bound": 13249,
-      "worst_case_usd": "0.708356"
+      "body_hash": "1e52dde1207c30cfa740bf464ca4103159349c52df0b255b86d3297227dc9a4a",
+      "input_bound": 13247,
+      "worst_case_usd": "0.531261"
     },
     {
       "id": "E18-gold",
       "case": "E18",
-      "body_hash": "383de3ade8531b1a309a92dc36105dbfe53b0369033e856daf241219afed3836",
-      "input_bound": 13297,
-      "worst_case_usd": "0.708548"
+      "body_hash": "5fc0a50d52199c143ce805b82ac60ffcd25e9b24cb4ca60bdbb4f0df5cdc7679",
+      "input_bound": 13295,
+      "worst_case_usd": "0.531405"
     },
     {
       "id": "E19-gold",
       "case": "E19",
-      "body_hash": "ce230f54d525e9e81937deda7825b493057b6e54ac17ae1a2519fa1f9f3a4b91",
-      "input_bound": 13207,
-      "worst_case_usd": "0.708188"
+      "body_hash": "974211d82f57cfed9c438f8d0dcb6930d7c1d238c6c9cfb296a7443b28569f83",
+      "input_bound": 13205,
+      "worst_case_usd": "0.531135"
     },
     {
       "id": "E20-gold",
       "case": "E20",
-      "body_hash": "8edee9a013001e0ef178c822646464f5aae9d32a338cabdeaaaf0c8952362b0f",
-      "input_bound": 13181,
-      "worst_case_usd": "0.708084"
+      "body_hash": "d176106b837b8e5ec11bde1530b10087e346480f84175e8d14c4e714bb254cbb",
+      "input_bound": 13179,
+      "worst_case_usd": "0.531057"
     },
     {
       "id": "E21-gold",
       "case": "E21",
-      "body_hash": "72007c85aee9e3a0e1ac38d7c564bcabcaefaade53f205fdd39b47f6d4bc266b",
-      "input_bound": 13063,
-      "worst_case_usd": "0.707612"
+      "body_hash": "df108df250cbd0359935004bb8f0c903507e53a504c0c6d752db6eb38f2c4b31",
+      "input_bound": 13061,
+      "worst_case_usd": "0.530703"
     },
     {
       "id": "E22-gold",
       "case": "E22",
-      "body_hash": "83434b50d21899d185264bf6e85d0e581025568ead0746e19cf07ef0e71115c3",
-      "input_bound": 13200,
-      "worst_case_usd": "0.70816"
+      "body_hash": "ebb0f81065912d580fa7c30a5dbf13b7c31346a41c1931de2be63ff4b13f91d9",
+      "input_bound": 13198,
+      "worst_case_usd": "0.531114"
     },
     {
       "id": "E23-gold",
       "case": "E23",
-      "body_hash": "756d6252b03a35e5e2b4bb98261346a9a107f660bc0565fd09f9fc65202cf366",
-      "input_bound": 13220,
-      "worst_case_usd": "0.70824"
+      "body_hash": "1b282b4eee463d1e76f70d6691a244c8094c8b0055b75c4055940968fb2db638",
+      "input_bound": 13218,
+      "worst_case_usd": "0.531174"
     },
     {
       "id": "E24-gold",
       "case": "E24",
-      "body_hash": "0899a07501701c76a9d1a4772f2db18724c6825348ac1ef9e320067aa64ef946",
-      "input_bound": 13016,
-      "worst_case_usd": "0.707424"
+      "body_hash": "da4615012d16deb040554bc242d43e6462ef0596f9a20b4ee72591def502cbe2",
+      "input_bound": 13014,
+      "worst_case_usd": "0.530562"
     },
     {
       "id": "E25-gold",
       "case": "E25",
-      "body_hash": "b3f6f78af7b493f2f0734c3e148a724b70a30270a87e7f2b3bac3191d836660c",
-      "input_bound": 13053,
-      "worst_case_usd": "0.707572"
+      "body_hash": "6b971946891eb2911ceeade440e58a500bafe509562d731f917b70d62fdf01dc",
+      "input_bound": 13051,
+      "worst_case_usd": "0.530673"
     },
     {
       "id": "E26-gold",
       "case": "E26",
-      "body_hash": "c586da2281a91c8552c2ed12d38cc75c27f00ce068539c1a3fbfe39568d06de9",
-      "input_bound": 12980,
-      "worst_case_usd": "0.70728"
+      "body_hash": "7f6249f211726772c215a63822426018ce7d2a878288f65983552a534f6c9e27",
+      "input_bound": 12978,
+      "worst_case_usd": "0.530454"
     },
     {
       "id": "E27-gold",
       "case": "E27",
-      "body_hash": "b1454ebe84df3b4d2c359e90805c672f7e7619f623419a62c8ff312ada4e22da",
-      "input_bound": 13086,
-      "worst_case_usd": "0.707704"
+      "body_hash": "b3910bd3cca2b9a7e0356921fe91e7b28bcf8860fd0e2e91f084a47b610cba7b",
+      "input_bound": 13084,
+      "worst_case_usd": "0.530772"
     },
     {
       "id": "E28-gold",
       "case": "E28",
-      "body_hash": "6fdc3f3f37eab3998f1154833a2ec912e380653dbcf2d1354d0ffe2200770838",
-      "input_bound": 13162,
-      "worst_case_usd": "0.708008"
+      "body_hash": "6b177fc92295a1f7dba4a4863f425d4c0452568d1829f04560f8329be6dcee9a",
+      "input_bound": 13160,
+      "worst_case_usd": "0.531"
     },
     {
       "id": "E29-gold",
       "case": "E29",
-      "body_hash": "97c37d24be79fcbfeac9d3b5371808fa15090b303baff551caa9cffa36db7730",
-      "input_bound": 13102,
-      "worst_case_usd": "0.707768"
+      "body_hash": "905cf3a2a5964f9a77d9ebb861c26fa1ca9e49d8da720b1c7c5012311adb5042",
+      "input_bound": 13100,
+      "worst_case_usd": "0.53082"
     },
     {
       "id": "E30-gold",
       "case": "E30",
-      "body_hash": "5b83f58ad31dac9359a98186a62e9ca96b71138c8ff2f9b2ff92a214ec93aac8",
-      "input_bound": 13233,
-      "worst_case_usd": "0.708292"
+      "body_hash": "a461841c36ee81d2d0d19ad3bf733fda6ab9b569c496e6b11a60243786a0c8af",
+      "input_bound": 13231,
+      "worst_case_usd": "0.531213"
     },
     {
       "id": "E31-gold",
       "case": "E31",
-      "body_hash": "239efa59794d72d377cd195c4db0a234a0628fa5b4852aae2caade85f040e36e",
-      "input_bound": 13110,
-      "worst_case_usd": "0.7078"
+      "body_hash": "9085268c3030ffb07ff89a4898e57cdd413b5e87e823955467dbebf099b9115d",
+      "input_bound": 13108,
+      "worst_case_usd": "0.530844"
     },
     {
       "id": "E32-gold",
       "case": "E32",
-      "body_hash": "88b6ae2457b06e2ce39651b16125dd4847769503aad62e9af09eab7cf550e85e",
-      "input_bound": 13201,
-      "worst_case_usd": "0.708164"
+      "body_hash": "2d9741af1e794612f96e9c002089d292cc85fd9a4b8bb4fd08df628d160c4ea5",
+      "input_bound": 13199,
+      "worst_case_usd": "0.531117"
     },
     {
       "id": "E33-gold",
       "case": "E33",
-      "body_hash": "c5b08c92e98e794c8a0213002e193627c8d5dae9e726d109538c6c0b839e0c86",
-      "input_bound": 13033,
-      "worst_case_usd": "0.707492"
+      "body_hash": "265f039deec5abdf7820f8b6b1fcd9b209464d0624768ce7acd9449096e8b3c2",
+      "input_bound": 13031,
+      "worst_case_usd": "0.530613"
     },
     {
       "id": "E34-gold",
       "case": "E34",
-      "body_hash": "1c34b0331ae232c8f862335db175618bbcc95a1607ef24476fb9981c5950ea08",
-      "input_bound": 13231,
-      "worst_case_usd": "0.708284"
+      "body_hash": "6d9ceb65100c8bad233e7c9f50b67bec9ac56d7be42c6792097397ca691687eb",
+      "input_bound": 13229,
+      "worst_case_usd": "0.531207"
     },
     {
       "id": "E35-gold",
       "case": "E35",
-      "body_hash": "08db66b4d9412b3912f94e5eee0d05e9aab004757d218bc4f27516cb7dce34d1",
-      "input_bound": 13156,
-      "worst_case_usd": "0.707984"
+      "body_hash": "b56b9543938961abd40e81b8f30db572dba8b34f2340fe9ca1e193910eb9db8b",
+      "input_bound": 13154,
+      "worst_case_usd": "0.530982"
     },
     {
       "id": "E36-gold",
       "case": "E36",
-      "body_hash": "cf4775fba4ce135a289522ce38ba57e02b231b49db6ebcfcfd9591868a8bcf53",
-      "input_bound": 13057,
-      "worst_case_usd": "0.707588"
+      "body_hash": "dc79615a5acb02b1dd5dff252c9f064eb7f1a9b76a51ce51e5a921a9a14eccd0",
+      "input_bound": 13055,
+      "worst_case_usd": "0.530685"
     }
   ],
-  "bodies_sha256": "6c94b2684ab4972f9194f105f2c06b801cd9fb3d4ed6728c75d32232d02655b1",
+  "bodies_sha256": "9747d2c60c1472d15a25b3745a8e8c6c5bac6b141b13f33235bd429f3bb8b051",
   "usd_per_million": {
-    "input": "4.00",
-    "output": "20.00"
+    "input": "3.00",
+    "output": "15.00"
   },
   "pricing_date": "2026-12-01",
   "pricing_source": "https://aistudio.google.com/docs/pricing",
   "pricing_rule": "billed output = total_tokens - total_input_tokens, at the output rate",
-  "worst_case_reserve_usd": "25.490108",
+  "worst_case_reserve_usd": "19.117365",
   "spending_guard": "send only if accounted spend plus this request's worst case <= cap",
-  "proposed_cap_usd": "15.00",
+  "proposed_cap_usd": "10.00",
   "adjudication": "the owner decides every disagreement; no model edits gold",
   "source_sha256": {
-    "experiments/workflow_decomposition/gold_check.py": "e90bbc9f3ee75c136900971af9f5cd50f99acc59ba8e1a141ad302a8efaa8fed",
+    "experiments/workflow_decomposition/gold_check.py": "76c47a9641e1f9ba3e50eb3167c053eaa31cef709d7a974eaab45360c3126b34",
     "experiments/workflow_decomposition/prompts.py": "841e3e4508826511b2b584033e3d321cd85d81fd0056376cc8cac50809da0f5d",
     "experiments/workflow_decomposition/schema.py": "14f7e717873313ec65578cb10ed2d495d48c530f83d93e4b4853a29bc38e36a1",
     "experiments/workflow_decomposition/cases.py": "6e7e9e2d89b3028938db410bdfecd97c66f69e13595dc65df695c2b8da1028b1",
@@ -297,5 +297,5 @@
     "experiments/workflow_decomposition/policy.md": "6b88c3885527fe5f9e5cfe6116d40d5e83acdcb353d1633f58cce3ad1eefb700",
     "experiments/workflow_decomposition/eval_cases.yaml": "7254fbe094f163a16bc3c37314788802ba49601394efb8be09ff8587eef60553"
   },
-  "proposal_digest": "72431fb643e717d712993c88c7f2d4b5f0f52c0195c5d47e4763becfaef1cf46"
+  "proposal_digest": "1ef9c4798c864c2f75bfe0d1f7f6e37e2e03c0606d3fdf9cbd3a6ee7385930b8"
 }

@@ -75,7 +75,7 @@ Bucket-level counts are descriptive. With 36 cases they support no claims on the
    approves the frozen digest and cap first. Its outputs may change prompts, output limits and
    the manual's wording. They may not change evaluation cases or gold answers.
 2. **Independent gold check** of the evaluation cases from the manual alone. The owner chose
-   `gemini-4-carbon`, outside the matrix's model family, at thinking level high. It gets one
+   `gemini-4-neon`, outside the matrix's model family, at thinking level high. It gets one
    blinded request per case with the manual, note, receipt and metadata, and returns its
    working, facts and decision. `gold_check.py` compares them mechanically. The owner rules
    on every disagreement, and only the owner may change a gold answer. A changed gold answer
