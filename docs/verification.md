@@ -1,5 +1,26 @@
 # Phase 0 / Phase 1 verification
 
+## Experiment 08 · workflow decomposition, offline build and pilot freeze, November 30
+
+- Authored the fact definitions, policy manual, 10 development and 36 evaluation claims, and their gold facts and decisions by hand. All are original and synthetic, with no third-party data. The shared runner and earlier experiments are unchanged; 006's accounting and price table are imported as they are.
+- `uv run --offline python -m experiments.workflow_decomposition oracle --split development` and `--split evaluation` reported 0 mismatches between the hand derivations and the policy engine across all 46 cases. The derivations and the engine have the same author, so this checks the engine's implementation but is not an independent oracle.
+- `uv run --offline pytest tests/test_workflow_decomposition.py -q -p no:cacheprovider` passed all 40 tests. They cover:
+  - every rule boundary, half-up rounding, conversion before caps, tax proration and precedence;
+  - constants matching the manual, and gold matching the engine and the provider JSON schemas;
+  - strict parsing;
+  - deterministic proposals, and bodies that never carry gold;
+  - mocked acquisitions with clean, exhaustion, refusal, invalid-facts, guard, HTTP, timeout, wrong-model, duplicate-ID, tier and status faults, each followed by a sealed replay;
+  - a planted-error report check and tamper detection.
+- Froze the development pilot with `uv run --offline python -m experiments.workflow_decomposition.proposal development`:
+  - proposal digest `a423c2275e5200c2b9d868096aa62a1f4df63060d82a005b02a446ee2c97d20b`;
+  - manifest file SHA-256 `78f825d67614a4586c51f6cb8bbcc6d592db5fe0f9e2ed6e4517b28ac45241c2`;
+  - bodies digest `f243de50c904cc71da61da75fa9096d2e4c1cb566f559e84d8796e4d6eb945b5`;
+  - 80 requests and a $12.389845375 worst-case reserve.
+
+  The dispatcher preflight rebuilds and matches it.
+- `uv run --offline pytest -q -p no:cacheprovider` passed 475 tests with seven fixture-dependent skips. With `FINOPS_VERIFIED_ROOT=.verification/finops-verified`, all 482 passed. `uv run --offline ruff check .`, `uv run --offline ruff format --check .` (256 files) and `git diff --check` passed.
+- Not done: any live request, the independent gold check and the evaluation freeze. Mock outcomes test the software only and are not findings.
+
 ## Source routing · offline pilot, November 19
 
 - Authored 12 questions and 12 documents. The experiment reuses the repository's canonical hashing and leaves the shared runner and earlier studies untouched. The public FDE Simulation repo supplied scenario inspiration. No third-party material was imported.

@@ -1,0 +1,87 @@
+# Protocol · where should policy logic live?
+
+Pre-registered before any live request. The full rationale is in
+[the design](../../docs/experiment08_workflow_decomposition_design.md).
+
+## Question
+
+For a written, codifiable expense policy applied to messy receipts and notes, does moving the
+rules out of the prompt and into code raise accuracy against the same model doing everything
+in one call? And what do a second LLM step or a self-critique pass add?
+
+## What this measures, and what it does not
+
+Arm C's rule step is the same code that checks the gold answers, so it cannot make a rules
+error. Arm C is right exactly when the extractor gets every fact that matters right. The
+contrast between C and A therefore measures one model's end-to-end errors against the same
+model's extraction errors. It does not measure the cost of writing or maintaining policy
+code, or claims the schema cannot express. Every case was chosen to fit the schema.
+
+## Arms
+
+Each unit is one case, one model and one draw.
+
+| Arm | Calls | What it receives |
+|---|---|---|
+| A · monolith | 1 | Manual (facts and rules), the raw claim and its metadata |
+| B · LLM pipeline | X, then B | X: fact definitions and the raw claim. B: manual, X's validated facts, metadata |
+| C · hybrid | X, then code | The policy engine on X's validated facts |
+| D · self-critique | A, then D | Manual, the raw claim, metadata and A's output text |
+
+A, X and the critique and adjudication calls use the same model, medium reasoning effort,
+25,000 output tokens, standard tier and strict JSON-schema structured outputs. Arms B and C
+share the same extraction, so B and C differ only in who applies the rules.
+
+**Stage two.** D is sent whenever A completed with text, even if that text is not a valid
+decision. B is sent only when X's output passes strict validation. Otherwise the call is
+skipped and the arm fails. Stage-two bodies are built by frozen code from sealed text.
+
+## Cases
+
+10 development cases (D01 to D10) and 36 evaluation cases (E01 to E36), all original and
+synthetic. Evaluation buckets: 6 clean approvals, 6 single-rule deductions, 8 compounding
+cases, 6 rejections, 6 escalations, 4 precedence collisions. Gold facts and decisions were
+worked by hand from the manual and must match the engine. An owner, or a reviewer from a
+model family not under test, re-derives the evaluation answers from the manual alone before
+the evaluation proposal is frozen.
+
+## Scoring
+
+**Primary metric: financial correctness.** The decision and the approved amount both match,
+to the cent. Every scheduled unit is in the denominator. A missing, malformed, refused,
+exhausted, skipped or unsent output is incorrect.
+
+**Primary criterion.** Within each model, arm C's financial-correct count exceeds arm A's in
+every draw. It holds only if it holds for both models.
+
+**Secondary, reported alongside:**
+
+- strict correctness (decision, amount and the exact set of triggered rules) and decision-only
+  correctness;
+- dollars overpaid, underpaid and withheld against the gold payout;
+- paired gain, loss and tie counts for C vs A, B vs A, C vs B and D vs A in each model, and
+  for Luna C against Sol A and Sol D;
+- extraction field errors, and a 2 × 2 of extraction outcome (facts give the right decision or
+  not) against B's correctness;
+- critique transitions: fixes, fixes from a failed draft, regressions, both right, both wrong;
+- usage-priced cost per arm, cost per financially correct decision, and median serial API
+  seconds. Arm B costs X + B, C costs X, D costs A + D.
+
+Bucket-level counts are descriptive. With 36 cases they support no claims on their own.
+
+## Sequence and gates
+
+1. **Development pilot.** 10 cases × 2 models × 4 calls = 80 requests, one draw. Owner
+   approves the frozen digest and cap first. Its outputs may change prompts, output limits and
+   the manual's wording. They may not change evaluation cases or gold answers.
+2. **Independent gold check** of the evaluation cases from the manual alone.
+3. **Evaluation freeze.** 36 cases × 2 models × 3 draws × 4 calls = 864 requests. Owner
+   approves the digest, revision, current rates and cap.
+4. **One-shot run, sealed.** No retries, no resumption. A guard stop leaves later units unsent.
+5. **Offline replay and scoring** with `python -m experiments.workflow_decomposition analyze`.
+
+## Limitations
+
+Synthetic claims written by an LLM, one expense per claim, one provider, one reasoning effort.
+The hand derivations and the engine have the same author. Results say nothing about policies
+that need judgment the code cannot encode.

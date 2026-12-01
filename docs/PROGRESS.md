@@ -1,4 +1,38 @@
-# Progress — November 19, 2026
+# Progress — November 30, 2026
+
+## Experiment 08 · workflow decomposition, offline build and pilot freeze
+
+**Status:** offline implementation complete. The development pilot proposal is frozen and awaits owner approval. No request has been sent. [Design](experiment08_workflow_decomposition_design.md) · [Protocol](../experiments/workflow_decomposition/protocol.md)
+
+The study compares four architectures on the same expense-audit claims and models: a monolithic prompt (A), an extract-then-adjudicate LLM pipeline (B), LLM extraction plus a deterministic policy engine (C) and a self-critique pass (D). It replaces a first draft from another assistant. The design records each change and the reason for it. The main changes are hand-derived gold with an independent check, a manual rewritten as a procedure, an unambiguous rule-tag convention, financial correctness as the primary metric, structured outputs, three draws and a live development pilot before the evaluation freeze.
+
+**Implemented.**
+- `experiments/workflow_decomposition/`: fact definitions, policy manual, strict schemas, Decimal policy engine, 10 development and 36 evaluation cases, prompts, grader, proposal freezer, replay and report, CLI, protocol and README.
+- `scripts/acquire_workflow_decomposition.py`: one-shot dispatcher. Stage-two bodies are materialized from sealed stage-one text and bound by template hash and byte allowance.
+- `tests/test_workflow_decomposition.py`: 40 offline tests, including mocked end-to-end runs with eleven fault paths and a planted-error report check.
+- `docs/experiment08_workflow_decomposition_design.md`.
+
+**Decisions.**
+- Internal number 08. 07 is the Claude replication; portfolio numbering is decided at publication.
+- Models `gpt-6-luna` and `gpt-6.1-sol` only. Claude wrote the policy, cases and gold, so no Claude model is under test.
+- `experiments/source_routing/` is unchanged and its pilot is still pending.
+- Every hand derivation of all 46 cases matched the engine on the first comparison. Both have the same author, so the independent check remains a gate.
+
+**Frozen identities, development pilot.**
+- Proposal digest: `a423c2275e5200c2b9d868096aa62a1f4df63060d82a005b02a446ee2c97d20b`
+- Manifest file SHA-256: `78f825d67614a4586c51f6cb8bbcc6d592db5fe0f9e2ed6e4517b28ac45241c2`
+- Bodies digest: `f243de50c904cc71da61da75fa9096d2e4c1cb566f559e84d8796e4d6eb945b5`
+- 80 requests. Worst-case reserve $12.39, expected about $0.30–0.70, proposed cap $2.00.
+
+**Blockers.**
+- Owner approval of the design, and of the pilot's digest, revision and cap.
+- The owner confirms current OpenAI rates and project limits and sets the key in their own environment.
+
+**Next steps.**
+1. Owner reviews the design, the manual and `python -m experiments.workflow_decomposition oracle --split evaluation`.
+2. Run the development pilot, then adjust prompts or limits from its results without touching cases.
+3. Independent gold check of E01–E36 by the owner or a model from a family outside the matrix.
+4. Freeze the evaluation proposal (864 requests, provisional $15 cap) for approval.
 
 ## Source routing · offline pilot
 

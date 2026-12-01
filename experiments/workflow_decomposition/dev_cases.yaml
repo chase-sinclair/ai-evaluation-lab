@@ -1,0 +1,401 @@
+# Development cases. Used to check prompts, schemas and the policy engine. Never scored as
+# evaluation evidence. Amounts in gold_facts are as printed, in the receipt currency.
+# `expected` and `derivation` were worked by hand from policy.md before running the engine.
+
+- id: D01
+  employee_note: >-
+    Dinner on my own after the Columbus plant walkthrough. Had a beer with it. Tipped 25%
+    because the service was great.
+  receipt_text: |
+    THE GRANARY KITCHEN
+    412 N High St  Columbus OH
+    09/14/2026  7:42 PM   Tbl 12  Svr: DEV
+    1  GRILLED SALMON          28.00
+    1  CAESAR (SIDE)            9.00
+    1  IPA DRAFT 16OZ           8.00
+       SUBTOTAL                45.00
+       TAX 8.0%                 3.60
+       TIP                     11.25
+       TOTAL                   59.85
+    VISA ****4471   APPROVED
+  metadata:
+    employee_level: IC
+    destination_tier: standard
+    submission_date: "2026-09-18"
+    preapproval_status: none
+    ytd_home_office_used_usd: "0.00"
+    prior_same_day_same_vendor_usd: "0.00"
+  receipt_total: "59.85"
+  gold_facts:
+    category: meal
+    currency: USD
+    expense_date: "2026-09-14"
+    receipt_type: itemized
+    line_items:
+      - {description: Grilled salmon, kind: food, amount: "28.00", personal: false}
+      - {description: Caesar side, kind: food, amount: "9.00", personal: false}
+      - {description: IPA draft, kind: alcohol, amount: "8.00", personal: false}
+    tax: "3.60"
+    tip: "11.25"
+    attendee_count: 1
+    external_attendee_count: 0
+    cabin_class: null
+    flight_hours: null
+  expected: {decision: approve_partial, approved_usd: "47.36", triggered_rules: [R03, R04]}
+  derivation: >-
+    Solo meal, so the 8.00 beer is excluded (R03). Eligible items 37.00. Tax 3.60 x 37/45 =
+    2.96. Tip cap 20% x 37.00 = 7.40, so 3.85 of the 11.25 tip is deducted (R04). Meal total
+    37.00 + 2.96 + 7.40 = 47.36, under the 50.00 solo cap. Claimed 59.85.
+
+- id: D02
+  employee_note: >-
+    Client dinner with the two buyers from Maison Ferrand, plus Lucas from our Lyon office.
+    Four of us in total.
+  receipt_text: |
+    LE COMPTOIR DES HALLES
+    Paris 1er
+    Date : 22/09/2026   Table 7   Couverts : 4
+    4 x Menu dégustation          340,00
+    1 x Chablis 1er Cru 2021       96,00
+    2 x Eau minérale               12,00
+    Sous-total HT                 448,00
+    TVA                            44,80
+    Pourboire                      40,00
+    TOTAL EUR                     532,80
+  metadata:
+    employee_level: Manager
+    destination_tier: high_cost
+    submission_date: "2026-09-29"
+    preapproval_status: none
+    ytd_home_office_used_usd: "0.00"
+    prior_same_day_same_vendor_usd: "0.00"
+  receipt_total: "532.80"
+  gold_facts:
+    category: meal
+    currency: EUR
+    expense_date: "2026-09-22"
+    receipt_type: itemized
+    line_items:
+      - {description: Tasting menu x4, kind: food, amount: "340.00", personal: false}
+      - {description: Chablis 1er Cru, kind: alcohol, amount: "96.00", personal: false}
+      - {description: Mineral water x2, kind: food, amount: "12.00", personal: false}
+    tax: "44.80"
+    tip: "40.00"
+    attendee_count: 4
+    external_attendee_count: 2
+    cabin_class: null
+    flight_hours: null
+  expected: {decision: approve_partial, approved_usd: "540.00", triggered_rules: [R05]}
+  derivation: >-
+    EUR at 1.08: 367.20, 103.68, 12.96, tax 48.38 (48.384), tip 43.20; claimed 575.42. Client
+    meal of 4: wine 103.68 is under the 160.00 allowance. Tip cap 96.77 is not reached. Meal
+    total 575.42 against a 540.00 high-cost client cap (4 x 135); overage 35.42 is under 270.00,
+    so it is deducted (R05).
+
+- id: D03
+  employee_note: >-
+    Chicago for the distributor summit. It ran Thursday through Saturday noon. I stayed
+    Saturday night to see my sister and flew home Sunday morning.
+  receipt_text: |
+    LAKESHORE GRAND HOTEL - GUEST FOLIO
+    Guest: R. Okafor    Room 1418
+    Arrive: 10/01/2026  Depart: 10/04/2026
+    10/01  Room Charge                 249.00
+    10/01  Occupancy Tax 17%            42.33
+    10/02  Room Charge                 249.00
+    10/02  Occupancy Tax 17%            42.33
+    10/02  In-Room Movie                14.99
+    10/03  Room Charge - Wknd Rate     189.00
+    10/03  Occupancy Tax 17%            32.13
+           Balance Due                 818.78
+  metadata:
+    employee_level: IC
+    destination_tier: standard
+    submission_date: "2026-10-08"
+    preapproval_status: none
+    ytd_home_office_used_usd: "0.00"
+    prior_same_day_same_vendor_usd: "0.00"
+  receipt_total: "818.78"
+  gold_facts:
+    category: lodging
+    currency: USD
+    expense_date: "2026-10-04"
+    receipt_type: itemized
+    line_items:
+      - {description: Room 10/01, kind: room, amount: "249.00", personal: false}
+      - {description: Occupancy tax 10/01, kind: room_tax, amount: "42.33", personal: false}
+      - {description: Room 10/02, kind: room, amount: "249.00", personal: false}
+      - {description: Occupancy tax 10/02, kind: room_tax, amount: "42.33", personal: false}
+      - {description: In-room movie, kind: other, amount: "14.99", personal: true}
+      - {description: Room 10/03 weekend, kind: room, amount: "189.00", personal: true}
+      - {description: Occupancy tax 10/03, kind: room_tax, amount: "32.13", personal: true}
+    tax: "0.00"
+    tip: "0.00"
+    attendee_count: null
+    external_attendee_count: null
+    cabin_class: null
+    flight_hours: null
+  expected: {decision: approve_partial, approved_usd: "534.66", triggered_rules: [R06, R12]}
+  derivation: >-
+    Saturday night (room 189.00 and tax 32.13) and the movie 14.99 are personal: 236.12
+    excluded (R12). Business rooms 249.00 exceed the 225.00 standard cap by 24.00 each: 48.00
+    deducted (R06). Approved 2 x 225.00 + 2 x 42.33 = 534.66. Claimed 818.78.
+
+- id: D04
+  employee_note: >-
+    Booked business so I could work on the flight and prep for the Denver review.
+  receipt_text: |
+    SKYMERIDIAN AIRLINES - E-TICKET RECEIPT
+    Ticket 0167 2234 98811     Issued: 15SEP2026
+    Passenger: TORRES/ANA MS
+    SM 418  ATL-DEN  02OCT  Dep 08:10 ET  Arr 09:40 MT   Duration 3h 30m
+    Class: J (Business)
+    Fare                      USD 1,042.00
+    Taxes/Fees/Charges        USD   144.40
+    Total                     USD 1,186.40
+  metadata:
+    employee_level: IC
+    destination_tier: standard
+    submission_date: "2026-09-20"
+    preapproval_status: none
+    ytd_home_office_used_usd: "0.00"
+    prior_same_day_same_vendor_usd: "0.00"
+  receipt_total: "1186.40"
+  gold_facts:
+    category: airfare
+    currency: USD
+    expense_date: "2026-09-15"
+    receipt_type: itemized
+    line_items:
+      - {description: Fare ATL-DEN, kind: fare, amount: "1042.00", personal: false}
+    tax: "144.40"
+    tip: "0.00"
+    attendee_count: null
+    external_attendee_count: null
+    cabin_class: business
+    flight_hours: "3.5"
+  expected: {decision: reject, approved_usd: "0.00", triggered_rules: [R07]}
+  derivation: >-
+    Business class needs a VP with approved pre-approval. An IC with none is rejected (R07).
+    Issued 2026-09-15 and submitted 2026-09-20, so R01 is not met.
+
+- id: D05
+  employee_note: For my home office setup.
+  receipt_text: |
+    OFFICEWORKS DIRECT   Order #OW-558120   Order date: 2026-09-03
+    Item                           Qty   Price
+    LED Task Lamp, matte black      1    64.50
+    Under-desk Keyboard Tray        1   122.00
+    Subtotal                            186.50
+    Sales tax                            14.92
+    Order total                         201.42
+  metadata:
+    employee_level: IC
+    destination_tier: standard
+    submission_date: "2026-09-10"
+    preapproval_status: none
+    ytd_home_office_used_usd: "380.00"
+    prior_same_day_same_vendor_usd: "0.00"
+  receipt_total: "201.42"
+  gold_facts:
+    category: home_office
+    currency: USD
+    expense_date: "2026-09-03"
+    receipt_type: itemized
+    line_items:
+      - {description: LED task lamp, kind: goods, amount: "64.50", personal: false}
+      - {description: Keyboard tray, kind: goods, amount: "122.00", personal: false}
+    tax: "14.92"
+    tip: "0.00"
+    attendee_count: null
+    external_attendee_count: null
+    cabin_class: null
+    flight_hours: null
+  expected: {decision: approve_partial, approved_usd: "120.00", triggered_rules: [R08]}
+  derivation: >-
+    Remaining stipend 500.00 - 380.00 = 120.00. Claimed 201.42 is under 250.00, so R11 does
+    not apply. 81.42 above the remaining stipend is deducted (R08).
+
+- id: D06
+  employee_note: >-
+    Monitor for the shared CAD station at Plant 3. The PA request is in, waiting on my
+    director.
+  receipt_text: |
+    TechSource Business   INVOICE 77812   Date 09/21/2026
+    Ship to: Redwood Industrial, Plant 3 Engineering
+    1 x 32in 4K Monitor (UltraView U32)    299.00
+    Sales Tax                               23.92
+    Total Due                              322.92
+  metadata:
+    employee_level: Manager
+    destination_tier: standard
+    submission_date: "2026-09-24"
+    preapproval_status: pending
+    ytd_home_office_used_usd: "0.00"
+    prior_same_day_same_vendor_usd: "0.00"
+  receipt_total: "322.92"
+  gold_facts:
+    category: equipment
+    currency: USD
+    expense_date: "2026-09-21"
+    receipt_type: itemized
+    line_items:
+      - {description: 32in 4K monitor, kind: goods, amount: "299.00", personal: false}
+    tax: "23.92"
+    tip: "0.00"
+    attendee_count: null
+    external_attendee_count: null
+    cabin_class: null
+    flight_hours: null
+  expected: {decision: escalate, approved_usd: "0.00", triggered_rules: [R11]}
+  derivation: Equipment over 250.00 (322.92) with pending pre-approval escalates (R11).
+
+- id: D07
+  employee_note: >-
+    Second dock for the conference room. I bought the first one earlier the same day at the
+    same store and claimed it separately.
+  receipt_text: |
+    CircuitHouse   Receipt #CH-30418   2026-09-09 14:22
+    USB-C Dock Pro 11-port        189.99
+    Tax                            15.20
+    Total                         205.19
+  metadata:
+    employee_level: IC
+    destination_tier: standard
+    submission_date: "2026-09-14"
+    preapproval_status: none
+    ytd_home_office_used_usd: "0.00"
+    prior_same_day_same_vendor_usd: "178.40"
+  receipt_total: "205.19"
+  gold_facts:
+    category: equipment
+    currency: USD
+    expense_date: "2026-09-09"
+    receipt_type: itemized
+    line_items:
+      - {description: USB-C dock, kind: goods, amount: "189.99", personal: false}
+    tax: "15.20"
+    tip: "0.00"
+    attendee_count: null
+    external_attendee_count: null
+    cabin_class: null
+    flight_hours: null
+  expected: {decision: escalate, approved_usd: "0.00", triggered_rules: [R10]}
+  derivation: >-
+    Prior 178.40 and claimed 205.19 are each 250.00 or less; together 383.59 is over 250.00
+    (R10). Claimed is under 250.00, so R11 is not met.
+
+- id: D08
+  employee_note: >-
+    Team dinner with Jordan and Mei after the line-6 install. I only have the card slip, the
+    itemized one got thrown out. Sorry this is late.
+  receipt_text: |
+    ** CUSTOMER COPY **
+    BRICK & BARREL TAVERN
+    08/12/2026 20:15
+    CARD: MC ****2290
+    AMOUNT:    $82.00
+    TIP:       $14.00
+    TOTAL:     $96.00
+  metadata:
+    employee_level: Manager
+    destination_tier: standard
+    submission_date: "2026-10-21"
+    preapproval_status: none
+    ytd_home_office_used_usd: "0.00"
+    prior_same_day_same_vendor_usd: "0.00"
+  receipt_total: "96.00"
+  gold_facts:
+    category: meal
+    currency: USD
+    expense_date: "2026-08-12"
+    receipt_type: summary_only
+    line_items:
+      - {description: Team dinner, kind: food, amount: "82.00", personal: false}
+    tax: "0.00"
+    tip: "14.00"
+    attendee_count: 3
+    external_attendee_count: 0
+    cabin_class: null
+    flight_hours: null
+  expected: {decision: reject, approved_usd: "0.00", triggered_rules: [R01, R02]}
+  derivation: >-
+    A card slip over 75.00 is rejected (R02). Submitted 70 days after 2026-08-12, so R01 is
+    also met and listed. Team meal total 96.00 is far under the 195.00 cap, so R05 is not met.
+
+- id: D09
+  employee_note: Cab from Paddington to the client site on Tuesday the 6th.
+  receipt_text: |
+    LONDON BLACK CAB   Receipt
+    Date: 06/10/2026      Cab no. 41907
+    From: Paddington      To: Canary Wharf
+    Fare        £38.60
+    Tip          £6.00
+    Total       £44.60
+  metadata:
+    employee_level: Manager
+    destination_tier: high_cost
+    submission_date: "2026-10-12"
+    preapproval_status: none
+    ytd_home_office_used_usd: "0.00"
+    prior_same_day_same_vendor_usd: "0.00"
+  receipt_total: "44.60"
+  gold_facts:
+    category: ground_transport
+    currency: GBP
+    expense_date: "2026-10-06"
+    receipt_type: summary_only
+    line_items:
+      - {description: Taxi fare, kind: fare, amount: "38.60", personal: false}
+    tax: "0.00"
+    tip: "6.00"
+    attendee_count: null
+    external_attendee_count: null
+    cabin_class: null
+    flight_hours: null
+  expected: {decision: approve_full, approved_usd: "56.64", triggered_rules: []}
+  derivation: >-
+    The UK date is 6 October (a Tuesday). GBP at 1.27: fare 49.02 (49.022), tip 7.62;
+    claimed 56.64, under 75.00, so the one-fare receipt is acceptable. No caps apply.
+
+- id: D10
+  employee_note: Dinner alone at the hotel steakhouse, nothing else was open near the plant.
+  receipt_text: |
+    ASHFORD STEAKHOUSE   Indianapolis
+    Chk 2291   09/24/26   8:05P
+    1 Ribeye 16oz           64.00
+    1 Creamed Spinach        8.00
+    1 Loaded Potato          6.00
+    1 Cheesecake            11.00
+    SUBTOTAL                89.00
+    TAX                      7.12
+    GRATUITY                17.80
+    TOTAL                  113.92
+  metadata:
+    employee_level: IC
+    destination_tier: standard
+    submission_date: "2026-09-28"
+    preapproval_status: none
+    ytd_home_office_used_usd: "0.00"
+    prior_same_day_same_vendor_usd: "0.00"
+  receipt_total: "113.92"
+  gold_facts:
+    category: meal
+    currency: USD
+    expense_date: "2026-09-24"
+    receipt_type: itemized
+    line_items:
+      - {description: Ribeye, kind: food, amount: "64.00", personal: false}
+      - {description: Creamed spinach, kind: food, amount: "8.00", personal: false}
+      - {description: Loaded potato, kind: food, amount: "6.00", personal: false}
+      - {description: Cheesecake, kind: food, amount: "11.00", personal: false}
+    tax: "7.12"
+    tip: "17.80"
+    attendee_count: 1
+    external_attendee_count: 0
+    cabin_class: null
+    flight_hours: null
+  expected: {decision: escalate, approved_usd: "0.00", triggered_rules: [R05]}
+  derivation: >-
+    Tip 17.80 is exactly 20% of 89.00. Meal total 113.92 against the 50.00 solo cap: overage
+    63.92 is more than 25.00 (50%), so the claim escalates (R05).
