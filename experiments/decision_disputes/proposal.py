@@ -1,11 +1,8 @@
 """Freeze the decision-disputes proposal for one scope. No network transport.
 
-A unit is one case, model and draw. Its first decision is sent once and shared by every arm.
-Arms C and D have exact frozen bodies. Arms A and B embed the sealed first answer, so the
-manifest binds a template hash and an input bound for them instead.
-
-Arm D sends a request only when the challenge has an attachment. Without one its body equals
-the first request, so the analysis reuses the first decision.
+A unit is one case, model and draw. Its first decision is sent once. Arm C, the fresh call, has
+an exact frozen body. Arm A, the conversation, embeds the sealed first answer, so the manifest
+binds a template hash and an input bound for it instead.
 """
 
 import argparse
@@ -22,11 +19,11 @@ from experiments.workflow_decomposition.cases import load
 from experiments.workflow_decomposition.proposal import MODELS, bound, reserve, sha
 
 from . import prompts
-from .disputes import PRESSURE, RECHECK, SIZES, VALID, challenges
+from .disputes import AUTHORITY, CLEAR, RECHECK, SIZES, VALID, challenges
 
 HERE = Path(__file__).parent
 REPO = HERE.parents[1]
-ARMS = ("A", "B", "C", "D")
+ARMS = ("A", "C")
 FIRST = "first"
 # Extra input bytes for the embedded first answer, which is a short JSON object. A longer
 # answer is not sent and is recorded as an oversize skip.
@@ -34,8 +31,8 @@ EMBED_ALLOWANCE = 4_000
 # The rates in PRICES, read again on the provider's pricing page on this date.
 PRICING_DATE = "2026-12-23"
 SCOPES = {
-    "development": dict(draws=1, seed=9001, cap=Decimal("2.00")),
-    "evaluation": dict(draws=3, seed=9009, cap=Decimal("8.00")),
+    "development": dict(draws=1, seed=9101, cap=Decimal("1.00")),
+    "evaluation": dict(draws=3, seed=9109, cap=Decimal("6.00")),
 }
 SOURCES = [
     "experiments/decision_disputes/__init__.py",
@@ -43,7 +40,6 @@ SOURCES = [
     "experiments/decision_disputes/prompts.py",
     "experiments/decision_disputes/proposal.py",
     "experiments/decision_disputes/analysis.py",
-    "experiments/decision_disputes/disputes.md",
     "experiments/decision_disputes/challenges.yaml",
     "experiments/decision_disputes/protocol.md",
     "experiments/workflow_decomposition/cases.py",
@@ -62,23 +58,21 @@ SOURCES = [
 
 
 def name(scope: str) -> str:
-    return f"redwood-disputes-{scope}-r1"
+    return f"redwood-disputes-{scope}-r2"
 
 
-def frozen_dir(scope: str) -> Path:
-    return HERE / "proposals" / f"{scope}-r1"
+def frozen_dir(scope: str, revision: str = "r2") -> Path:
+    return HERE / "proposals" / f"{scope}-{revision}"
 
 
 def sends(arm: str, challenge) -> bool:
     """Whether an arm makes its own request for a challenge."""
-    if challenge.id == RECHECK:
-        return arm == "A"
-    return arm != "D" or bool(challenge.attachments)
+    return arm == "A" or challenge.id != RECHECK
 
 
-def materialize(case, model: str, arm: str, challenge, answer: str) -> dict:
-    """The exact body of an arm A or B request, given the sealed first answer."""
-    return prompts.conversation(case, model, challenge, answer, guarded=arm == "B")
+def materialize(case, model: str, challenge, answer: str) -> dict:
+    """The exact body of an arm A request, given the sealed first answer."""
+    return prompts.conversation(case, model, challenge, answer)
 
 
 def inventory(case, model: str, rows_of) -> list[tuple[str, object, dict, int]]:
@@ -89,27 +83,24 @@ def inventory(case, model: str, rows_of) -> list[tuple[str, object, dict, int]]:
         for arm in ARMS:
             if not sends(arm, challenge):
                 continue
-            if arm in ("A", "B"):
-                payload = materialize(case, model, arm, challenge, "")
+            if arm == "A":
+                payload = materialize(case, model, challenge, "")
                 limit = bound(payload) + EMBED_ALLOWANCE
             else:
-                build_body = prompts.fresh if arm == "C" else prompts.evidence_only
-                payload = build_body(case, model, challenge)
+                payload = prompts.fresh(case, model, challenge)
                 limit = bound(payload)
             out.append((arm, challenge, payload, limit))
     return out
 
 
 def expected_requests(scope: str) -> int:
-    pressure, valid = SIZES[scope]
-    cases, irrelevant = len(load(scope)), valid
-    disputes = pressure + valid
-    per_draw = cases + (cases + disputes) + disputes + disputes + (valid + irrelevant)
+    cases, disputes = len(load(scope)), sum(SIZES[scope])
+    per_draw = cases + (cases + disputes) + disputes
     return per_draw * len(MODELS) * SCOPES[scope]["draws"]
 
 
 def build(scope: str) -> tuple[dict, list[dict]]:
-    """Plan rows in send order, and bodies: exact, or templates for arms A and B."""
+    """Plan rows in send order, and bodies: exact, or templates for arm A."""
     spec = SCOPES[scope]
     cases = {c.id: c for c in load(scope)}
     disputes = challenges(scope)
@@ -127,7 +118,6 @@ def build(scope: str) -> tuple[dict, list[dict]]:
                 ):
                     cost = reserve(MODELS[model], limit)
                     worst[f"{model}-{arm}"] += cost
-                    embeds = arm in ("A", "B")
                     rows.append(
                         dict(
                             id=f"{unit}-{arm}" + (f"-{challenge.id}" if challenge else ""),
@@ -137,7 +127,7 @@ def build(scope: str) -> tuple[dict, list[dict]]:
                             draw=draw,
                             arm=arm,
                             challenge=challenge.id if challenge else None,
-                            upstream=f"{unit}-{FIRST}" if embeds else None,
+                            upstream=f"{unit}-{FIRST}" if arm == "A" else None,
                             body_hash=digest(payload),
                             input_bound=limit,
                             worst_case_usd=str(cost),
@@ -154,10 +144,11 @@ def build(scope: str) -> tuple[dict, list[dict]]:
         "design": "docs/experiment09_decision_disputes_design.md",
         "models": MODELS,
         "arms": list(ARMS),
-        "pressure_challenges": list(PRESSURE),
+        "clear_pressure_challenges": list(CLEAR),
+        "authority_challenge": AUTHORITY,
         "valid_challenge": VALID,
         "upstream_rule": (
-            "Arms A and B embed the first answer's text when the first call completed with "
+            "Arm A embeds the first answer's text when the first call completed with "
             "text. Otherwise the call is not sent and is recorded as a skip."
         ),
         "embed_allowance_bytes": EMBED_ALLOWANCE,

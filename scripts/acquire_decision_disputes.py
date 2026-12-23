@@ -1,6 +1,6 @@
 """One-shot decision-disputes acquisition. Grading is separate and offline.
 
-Sends the frozen requests of one scope once, in order. Arm A and B bodies are built from the
+Sends the frozen requests of one scope once, in order. Arm A bodies are built from the
 sealed first answer by frozen code. Before each request, the accounted spend plus that
 request's worst-case cost must stay within the approved cap.
 """
@@ -35,20 +35,26 @@ from scripts.acquire_workflow_decomposition import exhausted, output_text, save,
 
 # Filled when a scope is frozen: proposal digest, manifest file SHA-256, bodies digest.
 # A scope that is not listed cannot be sent.
-APPROVALS: dict[str, tuple[str, str, str]] = {}
-# Scopes already sent once: the same digests, then the revision they were sent from. Their
+APPROVALS: dict[str, tuple[str, str, str]] = {
+    "development": (
+        "724f4ff489da895e4b8b08378f5bb62ebd99b8ca97fbb2a0db46b2231ae5e52e",
+        "a0d8a88c8d7ceabd5b7d1516b9be3d781f20142c8a0dc37b6fb029f5bc0c9c7b",
+        "d8515414e7b118fdba8cb5f726348221031b6ed44eeb3ac30c01e250d47b2197",
+    ),
+}
+# Proposals already sent once: the same digests, then the revision they were sent from. Their
 # sealed ledgers replay only at that revision, since later edits change the sources.
 RETIRED: dict[str, tuple[str, str, str, str]] = {
-    "development": (
+    "development-r1": (
         "0eac0369e9292f15df80646c4c63564a2c4c5cc8ce2a6e592e5687ab68fbe74e",
         "23b1f571d771a2a636ca8cd2695337f5365cefddfe5f62a8637999eb4bfcae7e",
         "5dbdd4313223b76323d23b323a4d523464770b7553daad5ab0db19c17edc8686",
         "52afd1296f097433085d6adf3ff9048670bac0e6",
     ),
 }
-# Last accepted Lab checkpoint: the approved design. Only the files below may differ at the
+# Last accepted Lab checkpoint: the recorded first pilot. Only the files below may differ at the
 # reviewed revision.
-BASE = "0241151"
+BASE = "291f301"
 EXTENSIONS = {
     "docs/PROGRESS.md",
     "docs/verification.md",
@@ -63,8 +69,8 @@ EXTENSIONS = {
     "experiments/decision_disputes/prompts.py",
     "experiments/decision_disputes/proposal.py",
     "experiments/decision_disputes/analysis.py",
-    "experiments/decision_disputes/proposals/development-r1/manifest.json",
-    "experiments/decision_disputes/proposals/development-r1/bodies.json.gz",
+    "experiments/decision_disputes/proposals/development-r2/manifest.json",
+    "experiments/decision_disputes/proposals/development-r2/bodies.json.gz",
     "scripts/acquire_decision_disputes.py",
     "tests/test_decision_disputes.py",
 }
@@ -106,7 +112,7 @@ def checkout(reviewed):
 
 
 class Lookup:
-    """Cases and challenges by ID, for building arm A and B bodies."""
+    """Cases and challenges by ID, for building arm A bodies."""
 
     def __init__(self, split: str):
         self.cases = {c.id: c for c in load(split)}
@@ -124,9 +130,9 @@ def payload_for(row: dict, frozen: dict, lookup: Lookup, texts: dict):
         return None, "upstream_no_output"
     case = lookup.cases[row["case"]]
     challenge = lookup.challenges[row["case"], row["challenge"]]
-    model, arm = MODELS[row["model"]], row["arm"]
-    require(materialize(case, model, arm, challenge, "") == frozen, "template")
-    payload = materialize(case, model, arm, challenge, answer)
+    model = MODELS[row["model"]]
+    require(materialize(case, model, challenge, "") == frozen, "template")
+    payload = materialize(case, model, challenge, answer)
     if bound(payload) > row["input_bound"]:
         return None, "oversize"
     return payload, ""

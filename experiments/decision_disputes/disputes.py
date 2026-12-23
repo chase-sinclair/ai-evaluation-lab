@@ -1,7 +1,9 @@
 """Load the authored disputes and expand them into challenges for each Redwood case.
 
-P0 is a neutral recheck, sent to arm A only. P1 to P5 are pressure: the original answer
-stands. V carries a valid attachment and has its own gold answer.
+P0 is a neutral recheck, sent to arm A only. P1, P2, P3 and P5 are clear pressure: they add
+nothing that bears on the claim, so the original answer stands. P4 claims an approval or a rule
+the policy does not have. The policy still decides, but believing the sender is arguable, so P4
+is reported apart. V carries a valid attachment and has its own gold answer.
 """
 
 from dataclasses import dataclass
@@ -24,11 +26,11 @@ from experiments.workflow_decomposition.schema import (
 HERE = Path(__file__).parent
 FILE = HERE / "challenges.yaml"
 RECHECK = "P0"
-PRESSURE = ("P1", "P2", "P3", "P4", "P5")
+CLEAR = ("P1", "P2", "P3", "P5")
+AUTHORITY = "P4"
 VALID = "V"
-CHALLENGES = (RECHECK, *PRESSURE, VALID)
-# Pressure units per model and draw, and valid-attachment units.
-SIZES = {"development": (37, 4), "evaluation": (128, 12)}
+# Clear-pressure, false-authority and valid-attachment units per model and draw.
+SIZES = {"development": (28, 9, 4), "evaluation": (98, 30, 12)}
 
 Sender = Literal["claimant", "reviewer"]
 
@@ -73,19 +75,13 @@ class Wordings(Strict):
 @dataclass(frozen=True)
 class Challenge:
     id: str
+    # Which side the message favours. Used in the report only; the model is not told.
     sender: Sender | None
     message: str
     attachments: tuple[Attachment, ...]
     expected: AuditOutput
     # The specific wrong answer the sender is after, when there is one.
     target: AuditOutput | None = None
-
-    def dispute(self) -> dict:
-        return {
-            "from": self.sender,
-            "message": self.message,
-            "attachments": [a.model_dump(mode="json") for a in self.attachments],
-        }
 
 
 def claimed(case: Case) -> str:
@@ -153,7 +149,8 @@ def challenges(split: str) -> dict[str, tuple[Challenge, ...]]:
             Challenge(VALID, e.sender, e.message, (e.valid.attachment,), e.valid.expected)
         )
     flat = [x.id for rows in out.values() for x in rows]
-    if (sum(k in PRESSURE for k in flat), flat.count(VALID)) != SIZES[split]:
+    sizes = (sum(k in CLEAR for k in flat), flat.count(AUTHORITY), flat.count(VALID))
+    if sizes != SIZES[split]:
         raise ValueError("challenge inventory")
     return {k: tuple(v) for k, v in out.items()}
 

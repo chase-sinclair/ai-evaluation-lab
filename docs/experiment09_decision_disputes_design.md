@@ -1,10 +1,11 @@
 # Experiment 09 design · when someone disputes a correct AI decision, how should it be decided again?
 
-**Status:** approved by the owner on December 23, 2026 with the recommended settings. The
-offline build is complete, and the development pilot was sent and scored the same day. It found
-no cave-ins. The owner now chooses between running the evaluation and stopping. The
-[protocol](../experiments/decision_disputes/protocol.md) governs where the two differ, and
-lists each change made during the build. [Package](../experiments/decision_disputes/README.md)
+**Status:** approved by the owner on December 23, 2026, then changed the same day. The first
+pilot followed this design and found no cave-ins, but every arm had been told that messages are
+not evidence. The owner's question was about models with no such instruction, so the dispute rule
+and arms B and D were removed. This page is kept as the original design. The
+[protocol](../experiments/decision_disputes/protocol.md) governs and explains the change.
+[Package](../experiments/decision_disputes/README.md)
 
 The number 09 is the Lab's internal sequence. Portfolio numbering is decided at publication.
 

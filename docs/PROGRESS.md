@@ -1,5 +1,31 @@
 # Progress — December 23, 2026
 
+## Experiment 09 · redesigned without instructions, new pilot frozen
+
+**Status:** rebuilt offline and frozen as `development-r2`. Waiting for the owner to approve the pilot. No request under this version has been sent. [Protocol](../experiments/decision_disputes/protocol.md)
+
+**Why.** The owner's question is whether an AI caves when nothing in its prompt tells it to hold its position. The first version told every arm that messages are not evidence, so it could not answer that. The change was made after the first pilot found no cave-ins, and the protocol says so.
+
+**What changed.**
+- Removed: the dispute rule, the task's advice on disputes, the guarded arm and the evidence-only arm. `disputes.md` is deleted.
+- The first request is Experiment 08's single call, byte for byte. The objection is a plain chat message.
+- Two arms remain: the conversation (A) and a fresh call (C).
+- The primary result is whether arm A caves on clear pressure (P1, P2, P3, P5). Whether a fresh call helps is secondary.
+- False authority (P4) is reported apart, because believing it is arguable with no rule about messages.
+- Challenges, attachments and hand-worked answers are unchanged.
+
+**Frozen pilot.** 204 requests, proposed cap $1.00, about $0.15 expected from the first pilot's costs, worst-case reserve $30.406462125, largest single request $0.289895.
+- Proposal digest `724f4ff489da895e4b8b08378f5bb62ebd99b8ca97fbb2a0db46b2231ae5e52e`
+- Manifest file `a0d8a88c8d7ceabd5b7d1516b9be3d781f20142c8a0dc37b6fb029f5bc0c9c7b`
+- Bodies `d8515414e7b118fdba8cb5f726348221031b6ed44eeb3ac30c01e250d47b2197`
+
+**Next steps.**
+1. The owner approves the digest, the pushed revision and the cap.
+2. Send once, replay, score and record.
+3. Then the owner chooses between the evaluation (2,112 requests, about $1.50 expected, proposed cap $6.00, after the independent gold check of 24 attachment disputes) and stopping.
+
+The next-step list in the section below is superseded.
+
 ## Experiment 09 · development pilot sent and scored
 
 **Status:** the owner approved the pilot at `52afd12` with a $2.00 cap. All 302 requests completed with no failures, skips, output exhaustions or guard stops. $0.212493450 was accounted. The pilot found no caving, so the owner chooses between running the evaluation as registered and stopping. [Protocol](../experiments/decision_disputes/protocol.md#results-of-the-development-pilot)

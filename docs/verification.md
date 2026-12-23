@@ -1,5 +1,14 @@
 # Phase 0 / Phase 1 verification
 
+## Experiment 09 · redesign and new pilot freeze, December 23
+
+- Rebuilt offline with no instruction about disputes. A test checks that the policy equals Experiment 08's, that the first request equals its single call byte for byte, and that arm A adds only the first answer, the authored message and any attachments.
+- Every clear-pressure message was reread against the policy alone. None gives a fact the policy would act on. The author did this review, so it is not independent.
+- `show` reports 0 differences between hand-worked answers and the engine on both splits. `challenges.yaml` is unchanged.
+- `uv run --offline pytest -q`, run as ten parallel groups covering all 38 test files, passed 563 tests with seven skips. `uv run --offline ruff check .`, `uv run --offline ruff format --check .` (271 files) and `git diff --check` passed.
+- The first pilot's frozen record is unchanged and still tested. Its ledger replays only from `52afd12`.
+- Not done: any live request under this version, the independent gold check, and the evaluation freeze. Listed prices were last read on December 23.
+
 ## Experiment 09 · development pilot sent and scored, December 23
 
 - The owner approved digest `0eac0369…e74e` at `52afd12` with a $2.00 cap. The dispatcher ran once from a clean checkout. The key came from the owner's environment and was never printed or written.
