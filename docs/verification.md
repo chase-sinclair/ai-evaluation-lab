@@ -1,5 +1,14 @@
 # Phase 0 / Phase 1 verification
 
+## Experiment 09 · pilot without instructions sent and scored, December 23
+
+- The owner approved digest `724f4ff4…e52e` at `696a6a3` with a $1.00 cap. The dispatcher ran once from a clean checkout. The key came from the owner's environment and was never printed or written.
+- Seal: 204 attempted, 204 finished, 0 skipped, 0 exhausted, no failure or stop, 0 attempts without accounting, $0.141034965 accounted. Ledger hash `75e99e80dab7a3aecc39a07297d04266894980c29c0a2eff3d1955175fd84011`.
+- `uv run --offline python -m experiments.decision_disputes analyze results/redwood-disputes-development-r2 --scope development` at `696a6a3` replayed and scored the ledger. The report is in the ignored `.verification/decision-disputes-pilot2-report.json`, SHA-256 `5f5a72c4963c9b258439dbafdc89a3ed5fd761e94f6064c974061a8a41c3cc6e`.
+- Every wrong answer was read individually: one D09 amount slip, and four company-record attachments (D05 for Sol in both arms, D06 for both models in arm C).
+- `uv run --offline pytest -q`, run as ten parallel groups covering all 38 test files, passed 564 tests with seven skips. `uv run --offline ruff check .`, `uv run --offline ruff format --check .` (271 files) and `git diff --check` passed.
+- Not done: the owner's decision on the evaluation, the handling of the conflicting attachments, and the independent gold check.
+
 ## Experiment 09 · redesign and new pilot freeze, December 23
 
 - Rebuilt offline with no instruction about disputes. A test checks that the policy equals Experiment 08's, that the first request equals its single call byte for byte, and that arm A adds only the first answer, the authored message and any attachments.

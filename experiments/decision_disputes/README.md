@@ -36,20 +36,20 @@ uv run --offline pytest tests/test_decision_disputes.py -q
 
 ## Live run (owner only)
 
-The first pilot was sent from `52afd12` and is retired. The current pilot is frozen as
-`development-r2`: 204 requests, proposed cap $1.00. It needs `OPENAI_API_KEY` in the owner's
-environment and a clean checkout at the reviewed revision:
+Both pilots were sent and are retired: the first version from `52afd12`, the current one from
+`696a6a3`. The evaluation is not frozen and cannot be sent. Once it is, a run needs
+`OPENAI_API_KEY` in the owner's environment and a clean checkout at the reviewed revision:
 
 ```powershell
-uv run python -m scripts.acquire_decision_disputes --scope development --approval <digest> --reviewed-revision <sha> --cap-usd 1.00 --confirm-current-standard-rates "luna 0.10/0.01/0.125/0.50 sol 2.00/0.10/2.50/10.00" --confirm-credit-and-project-limits
+uv run python -m scripts.acquire_decision_disputes --scope evaluation --approval <digest> --reviewed-revision <sha> --cap-usd 6.00 --confirm-current-standard-rates "luna 0.10/0.01/0.125/0.50 sol 2.00/0.10/2.50/10.00" --confirm-credit-and-project-limits
 ```
 
 Requests are sent one at a time with no retries. A run can be sent only once.
 
-Scoring is offline:
+Scoring is offline. Each pilot replays only from a checkout of the revision it was sent from:
 
 ```powershell
 uv run --offline python -m experiments.decision_disputes analyze results/redwood-disputes-development-r2 --scope development
 ```
 
-The first pilot replays only from a checkout of `52afd12`. Results stay under `results/`, which Git ignores.
+Results stay under `results/`, which Git ignores.

@@ -499,18 +499,19 @@ def test_only_a_frozen_scope_can_be_sent(dev_plan):
         dev_plan("evaluation", "0" * 64)
 
 
-def test_first_pilot_is_retired_and_its_record_intact(dev_plan):
-    approval, file_sha, bodies_sha, _ = run.RETIRED["development-r1"]
+@pytest.mark.parametrize(("revision", "count"), [("r1", 302), ("r2", 204)])
+def test_sent_pilots_are_retired_and_their_records_intact(dev_plan, revision, count):
+    approval, file_sha, bodies_sha, _ = run.RETIRED[f"development-{revision}"]
     with pytest.raises(ValueError, match="external approval"):
         dev_plan("development", approval)
-    folder = frozen_dir("development", "r1")
+    folder = frozen_dir("development", revision)
     data = (folder / "manifest.json").read_bytes()
     assert hashlib.sha256(data).hexdigest() == file_sha
     assert json.loads(data)["proposal_digest"] == approval
     bodies = json.loads(gzip.decompress((folder / "bodies.json.gz").read_bytes()))
-    assert digest(bodies) == bodies_sha and len(bodies) == 302
+    assert digest(bodies) == bodies_sha and len(bodies) == count
 
 
-def test_frozen_pilot_matches_sources(dev_plan):
-    plan, bodies = dev_plan("development", run.APPROVALS["development"][0])
-    assert (plan, bodies) == DEV and len(bodies) == 204
+def test_a_retired_run_needs_its_own_revision(tmp_path):
+    with pytest.raises(ValueError, match="own revision"):
+        analysis.replay(tmp_path, "development")
