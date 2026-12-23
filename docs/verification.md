@@ -1,5 +1,15 @@
 # Phase 0 / Phase 1 verification
 
+## Experiment 09 · offline build and pilot freeze, December 23
+
+- Built `experiments/decision_disputes/`, `scripts/acquire_decision_disputes.py` and `tests/test_decision_disputes.py`. No Experiment 08 file changed, and no model request was sent.
+- Gold: the 4 development and 12 evaluation valid-attachment answers were worked by hand before the engine ran. `evidence_mismatches` reports 0 differences on both splits.
+- `uv run --offline python -m experiments.decision_disputes.proposal development` froze `development-r1`: proposal digest `0eac0369…e74e`, manifest file SHA-256 `23b1f571…ae7e`, bodies digest `5dbdd431…8686`, 302 requests, worst-case reserve $45.522851875. The evaluation builds to 3,096 requests and a $466.64 reserve, and is not frozen.
+- Rates: OpenAI's pricing page, read on December 23, lists the same standard rates for both models as in Experiment 08. Its deprecations page lists neither model. Part of that page was read only as a summary.
+- Tests cover the dispute inventory, gold, blinding, arm differences, verdict rules, a full mocked pilot with planted behaviour, unusable first answers, six transport faults, the spending guard, tampering and the frozen digests. Mock outcomes test the software only.
+- `uv run --offline pytest -q`, run as eight parallel groups covering all 38 test files, passed 560 tests with seven skips. `uv run --offline ruff check .`, `uv run --offline ruff format --check .` (272 files) and `git diff --check` passed.
+- Not done: owner approval of the pilot, the pilot itself, and the independent gold check, which is not built.
+
 ## Experiment 09 · design drafted, December 23
 
 - Added `docs/experiment09_decision_disputes_design.md`. No code, case, policy or frozen file changed, and no model request was sent.

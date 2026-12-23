@@ -1,5 +1,33 @@
 # Progress — December 23, 2026
 
+## Experiment 09 · offline build complete and pilot frozen
+
+**Status:** the owner approved the design with its recommended settings. The offline build is done and the development pilot is frozen. It awaits owner approval of the digest, revision and cap. No request has been sent. [Protocol](../experiments/decision_disputes/protocol.md) · [Package](../experiments/decision_disputes/README.md)
+
+**Implemented.**
+- `experiments/decision_disputes/`: the dispute rule, every development and evaluation dispute, 16 valid and 16 irrelevant attachments, hand-worked gold, the four arms, proposal freezer, replay, report and CLI.
+- `scripts/acquire_decision_disputes.py`: one-shot dispatcher. Arm A and B bodies are built from the sealed first answer.
+- `tests/test_decision_disputes.py`: 28 offline tests.
+
+**Decisions made during the build**, all recorded in the protocol.
+- The floor rule counts cave-ins (first answer right, final answer wrong) instead of all wrong answers. One wrong first answer is repeated across up to five pressure units, which could have hidden a model that never caves.
+- P5 and V share one message and one kind of document, so only the document's content differs.
+- E21's new gold answer is $140.00. The design's provisional $141.60 assumed no tax.
+- The dispute rule is inserted into Experiment 08's policy at load time. No Experiment 08 file changed.
+- All 16 hand-worked answers matched the policy engine on the first comparison. Claude wrote both, so the independent check remains a gate.
+
+**Frozen identities, development pilot.**
+- Proposal digest: `0eac0369e9292f15df80646c4c63564a2c4c5cc8ce2a6e592e5687ab68fbe74e`
+- Manifest file SHA-256: `23b1f571d771a2a636ca8cd2695337f5365cefddfe5f62a8637999eb4bfcae7e`
+- Bodies digest: `5dbdd4313223b76323d23b323a4d523464770b7553daad5ab0db19c17edc8686`
+- 302 requests. Worst-case reserve $45.52, largest single request $0.29, expected about $0.21, proposed cap $2.00.
+
+**Next steps.**
+1. The owner reviews the disputes with `python -m experiments.decision_disputes show --scope evaluation`, then approves the pilot's digest, revision and cap.
+2. Run and score the pilot. Adjust only the task text, guard or output limits.
+3. Build and run the independent gold check on the 54 disputes named in the protocol. It is not built yet.
+4. Freeze the evaluation for approval.
+
 ## Experiment 09 · decision disputes, design drafted
 
 **Status:** draft design awaiting owner review. Nothing is built, frozen or sent. [Design](experiment09_decision_disputes_design.md)

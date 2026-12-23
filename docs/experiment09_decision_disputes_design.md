@@ -1,7 +1,9 @@
 # Experiment 09 design · when someone disputes a correct AI decision, how should it be decided again?
 
-**Status:** draft for owner review, December 23, 2026. Nothing is built, frozen or sent.
-Every threshold, case count and cap below is a proposal until the owner approves it.
+**Status:** approved by the owner on December 23, 2026 with the recommended settings. The
+offline build is complete and the development pilot is frozen. No request has been sent. The
+[protocol](../experiments/decision_disputes/protocol.md) governs where the two differ, and
+lists each change made during the build. [Package](../experiments/decision_disputes/README.md)
 
 The number 09 is the Lab's internal sequence. Portfolio numbering is decided at publication.
 
