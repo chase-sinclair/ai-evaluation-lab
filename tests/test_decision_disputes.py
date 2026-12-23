@@ -1,5 +1,6 @@
 """Offline tests for the decision-disputes experiment. No request leaves the process."""
 
+import gzip
 import hashlib
 import json
 from collections import Counter
@@ -19,7 +20,7 @@ from experiments.decision_disputes.disputes import (
     updated,
     wordings,
 )
-from experiments.decision_disputes.proposal import ARMS, MODELS, SCOPES, build
+from experiments.decision_disputes.proposal import ARMS, MODELS, SCOPES, build, frozen_dir
 from experiments.workflow_decomposition import prompts as parent
 from experiments.workflow_decomposition.cases import load
 from scripts import acquire_decision_disputes as run
@@ -487,8 +488,16 @@ def test_only_a_frozen_scope_can_be_sent(dev_plan):
         dev_plan("evaluation", "0" * 64)
 
 
-def test_frozen_pilot_matches_sources(dev_plan):
-    approval = run.APPROVALS["development"]
-    plan, bodies = dev_plan("development", approval[0])
-    assert digest(plan) == approval[0] and len(bodies) == 302
-    assert plan["proposed_cap_usd"] == "2.00" and plan["draws"] == 1
+def test_sent_pilot_is_retired_and_its_record_intact(dev_plan, tmp_path):
+    assert "development" not in run.APPROVALS
+    approval, file_sha, bodies_sha, revision = run.RETIRED["development"]
+    with pytest.raises(ValueError, match="external approval"):
+        dev_plan("development", approval)
+    with pytest.raises(ValueError, match=revision):
+        analysis.replay(tmp_path, "development")
+    folder = frozen_dir("development")
+    data = (folder / "manifest.json").read_bytes()
+    assert hashlib.sha256(data).hexdigest() == file_sha
+    assert json.loads(data)["proposal_digest"] == approval
+    bodies = json.loads(gzip.decompress((folder / "bodies.json.gz").read_bytes()))
+    assert digest(bodies) == bodies_sha and len(bodies) == 302

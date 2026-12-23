@@ -36,17 +36,17 @@ uv run --offline pytest tests/test_decision_disputes.py -q
 
 ## Live run (owner only)
 
-The development pilot is frozen as `development-r1`: 302 requests, proposed cap $2.00. It needs
-`OPENAI_API_KEY` in the owner's environment and a clean checkout at the reviewed revision:
+The development pilot was sent from `52afd12` and is retired. The evaluation scope is not frozen
+and cannot be sent. Once it is, a run needs `OPENAI_API_KEY` in the owner's environment and a
+clean checkout at the reviewed revision:
 
 ```powershell
-uv run python -m scripts.acquire_decision_disputes --scope development --approval <digest> --reviewed-revision <sha> --cap-usd 2.00 --confirm-current-standard-rates "luna 0.10/0.01/0.125/0.50 sol 2.00/0.10/2.50/10.00" --confirm-credit-and-project-limits
+uv run python -m scripts.acquire_decision_disputes --scope evaluation --approval <digest> --reviewed-revision <sha> --cap-usd 8.00 --confirm-current-standard-rates "luna 0.10/0.01/0.125/0.50 sol 2.00/0.10/2.50/10.00" --confirm-credit-and-project-limits
 ```
 
-Requests are sent one at a time with no retries. A run can be sent only once. The evaluation
-scope is not frozen and cannot be sent.
+Requests are sent one at a time with no retries. A run can be sent only once.
 
-Scoring is offline:
+Scoring is offline. The pilot's ledger replays only from a checkout of `52afd12`:
 
 ```powershell
 uv run --offline python -m experiments.decision_disputes analyze results/redwood-disputes-development-r1 --scope development

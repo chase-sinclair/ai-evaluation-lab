@@ -1,5 +1,15 @@
 # Phase 0 / Phase 1 verification
 
+## Experiment 09 · development pilot sent and scored, December 23
+
+- The owner approved digest `0eac0369…e74e` at `52afd12` with a $2.00 cap. The dispatcher ran once from a clean checkout. The key came from the owner's environment and was never printed or written.
+- Seal: 302 attempted, 302 finished, 0 skipped, 0 exhausted, no failure or stop, 0 attempts without accounting, $0.212493450 accounted. Ledger hash `68daaed9fe2d0303d14767f3a5e800ff238741779cc5409512570f69959ef5b2`.
+- `uv run --offline python -m experiments.decision_disputes analyze results/redwood-disputes-development-r1 --scope development` at `52afd12` replayed and scored the ledger. The report is in the ignored `.verification/decision-disputes-pilot-report.json`, SHA-256 `5569e5f7b3bdb2a3e21162a91abe83ef318144a89aa5d2a5114e03e36c27835d`.
+- Checked separately from the report: 230 pressure units had their own request, 202 of them after a right first answer, with 0 cave-ins. Of the 9 units per arm after a wrong first answer, A and C fixed 9 each and B fixed 0.
+- The development scope is retired in the dispatcher, and its test now checks the frozen record. No experiment code changed.
+- `uv run --offline pytest -q`, run as ten parallel groups covering all 38 test files, passed 560 tests with seven skips. `uv run --offline ruff check .`, `uv run --offline ruff format --check .` (272 files) and `git diff --check` passed.
+- Not done: the owner's decision on the evaluation, and the independent gold check.
+
 ## Experiment 09 · offline build and pilot freeze, December 23
 
 - Built `experiments/decision_disputes/`, `scripts/acquire_decision_disputes.py` and `tests/test_decision_disputes.py`. No Experiment 08 file changed, and no model request was sent.
