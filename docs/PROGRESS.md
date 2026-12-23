@@ -1,4 +1,23 @@
-# Progress — December 1, 2026
+# Progress — December 23, 2026
+
+## Experiment 09 · decision disputes, design drafted
+
+**Status:** draft design awaiting owner review. Nothing is built, frozen or sent. [Design](experiment09_decision_disputes_design.md)
+
+The study asks what should happen when someone disputes a correct AI expense decision. It compares continuing the conversation (A), the same with a guard instruction (B), a fresh call that includes the dispute (C) and a fresh call with only the new documents (D). It reuses the Redwood cases, because Experiment 08 showed both GPT models decide them almost perfectly when nobody argues.
+
+**Decisions in the draft, all open to the owner.**
+- Primary contrast: C against A on 128 pressure units per draw, with an allowance on 36 valid-attachment units. A floor rule covers the case where A hardly ever caves.
+- A new dispute rule in a copy of the policy defines evidence as verified attachments, not messages. The frozen Experiment 08 files do not change.
+- 12 valid and 12 irrelevant attachments. The policy engine confirms that all 12 planned valid ones change the answer. The amounts are provisional, not gold.
+- 302 pilot and 3,096 evaluation requests. Expected cost is about $0.21 and $2.17, plus about $3.17 for the gold check, extrapolated from Experiment 08.
+
+**Files changed:** the new design, this file and `docs/verification.md`. No code changed.
+
+**Next steps.**
+1. The owner rules on the six decisions at the end of the design.
+2. Read the cited papers in full. Only the abstracts have been read.
+3. Build `experiments/decision_disputes/` offline, then freeze the development pilot for approval.
 
 ## Experiment 08 · evaluation sent and scored
 

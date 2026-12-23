@@ -1,5 +1,14 @@
 # Phase 0 / Phase 1 verification
 
+## Experiment 09 · design drafted, December 23
+
+- Added `docs/experiment09_decision_disputes_design.md`. No code, case, policy or frozen file changed, and no model request was sent.
+- Sources: the titles and abstracts of arXiv 2311.08596, 2502.08177, 2310.13548 and 2308.03958 were read through the arXiv API, and the figures quoted in the design match them. The full papers were not read.
+- Feasibility: a scratch script applied the 12 planned valid attachments to the gold facts and metadata and ran the existing policy engine. All 12 changed the decision or the amount. The amounts in the design come from that run and are provisional until worked by hand and checked independently.
+- Request counts (151 and 516 per model and draw) and expected costs were computed from the design's case counts and Experiment 08's recorded costs. They are estimates.
+- `uv run --offline pytest -q`, run as four parallel groups covering all 37 test files, passed 532 tests with seven skips. `uv run --offline ruff check .`, `uv run --offline ruff format --check .` (261 files) and `git diff --check` passed.
+- Not done: owner review, the offline build, and confirmation of current models and rates.
+
 ## Experiment 08 · evaluation sent and scored, December 1
 
 - The owner approved the evaluation at `a2251a5` with a $5.00 cap. `uv run python -m scripts.acquire_workflow_decomposition --scope evaluation --approval c063d155… --reviewed-revision a2251a5… --cap-usd 5.00 --confirm-current-standard-rates "luna 0.10/0.01/0.125/0.50 sol 2.00/0.10/2.50/10.00" --confirm-credit-and-project-limits` ran from a clean checkout. The key came from the owner's environment and was never printed or written.
