@@ -1,5 +1,13 @@
 # Phase 0 / Phase 1 verification
 
+## Experiment 10 · design drafted, and Experiment 09 closed, December 24
+
+- Documentation only. No experiment code, prompt, case or frozen record changed, and no inference was sent.
+- The exploratory table in the Experiment 10 design was computed offline. Both sealed ledgers (006 and 007) passed their existing replay checks first. The 398 SQL answers ran in the isolated `meridian-worker:v3` sandbox on `evaluation_a`, and correctness came from the accepted per-request grades. The script was not committed.
+- Expected costs in the design were recomputed from study 02's per-cell costs and Experiment 08's outside check.
+- `uv run --offline pytest -q`, run as ten parallel groups covering all 38 test files, passed 564 tests with 7 skips. `uv run --offline ruff check .`, `uv run --offline ruff format --check .` (273 files) and `git diff --check` passed.
+- Not done: owner review of the design. The sealed 09 pilots were not rescored, and their results are quoted from the protocol.
+
 ## Experiment 09 · pilot without instructions sent and scored, December 23
 
 - The owner approved digest `724f4ff4…e52e` at `696a6a3` with a $1.00 cap. The dispatcher ran once from a clean checkout. The key came from the owner's environment and was never printed or written.

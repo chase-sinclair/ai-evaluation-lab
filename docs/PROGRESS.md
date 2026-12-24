@@ -1,4 +1,31 @@
-# Progress — December 23, 2026
+# Progress — December 24, 2026
+
+## Experiment 10 · answer checks, design drafted
+
+**Status:** design ready for owner review. Nothing is built or sent. [Design](experiment10_answer_checks_design.md)
+
+**Question.** Which AI answers does a person need to check? The owner asked for one more study to complete the portfolio's Lab page, which has three studies. This would be study 04 there.
+
+**Why this one.** Study 01 on the page says a person needs to check the answers and does not say which. The workload also avoids the ceiling that flattened Experiments 08 and 09, because models do get these finance questions wrong.
+
+**Exploratory basis.** The sealed answers from Experiments 006 and 007 were compared with each other offline. No request was sent. The comparison shaped the options, size and predictions, and the design says so. It ran from an uncommitted scratch script. The build adds it as tested code.
+
+**Key decisions proposed.**
+- 60 complete and 24 incomplete new questions, seven options, three runs.
+- The stronger model alone is a full option. On the old questions it beat every check on a low-cost model.
+- All grading is by code. Any number given for an incomplete question is wrong.
+- Expected cost is about $8.20: pilot $0.40, outside check of the answers $4.90, evaluation $2.90. Proposed caps total $20.00.
+
+**Next steps.**
+1. The owner approves or amends the design.
+2. Offline build: 84 questions, keys worked out twice, reviewer prompt, scoring, dispatcher and tests.
+3. Pilot, outside check, freeze and one sealed run, each with owner approval.
+
+## Experiment 09 · closed as a pilot-only result
+
+**Status:** closed by the owner's choice after two pilots. The evaluation and gold check were not run. [Result](experiment09_pilot_results.md)
+
+The next-step lists in the Experiment 09 sections below are superseded.
 
 ## Experiment 09 · pilot without instructions sent and scored
 

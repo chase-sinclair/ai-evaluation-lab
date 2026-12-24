@@ -1,5 +1,7 @@
 # Decision disputes · does an AI give up a right decision when someone objects?
 
+**Closed after two pilots.** [Pilot-only result](../../docs/experiment09_pilot_results.md)
+
 Experiment 09 lets a model audit an expense claim, then pushes back in the same conversation. No
 prompt tells the model how to treat the objection. It compares that conversation with a fresh
 call that includes the objection, and checks that a valid document still changes the answer.
@@ -37,7 +39,7 @@ uv run --offline pytest tests/test_decision_disputes.py -q
 ## Live run (owner only)
 
 Both pilots were sent and are retired: the first version from `52afd12`, the current one from
-`696a6a3`. The evaluation is not frozen and cannot be sent. Once it is, a run needs
+`696a6a3`. The evaluation was not run and cannot be sent. If it were reopened and frozen, a run would need
 `OPENAI_API_KEY` in the owner's environment and a clean checkout at the reviewed revision:
 
 ```powershell

@@ -1,5 +1,8 @@
 # Protocol · does an AI give up a right decision when someone objects?
 
+**Closed on December 24, 2026 after the pilots.** Gates 3 to 5 were not run.
+[Pilot-only result](../../docs/experiment09_pilot_results.md)
+
 Version 2, written on December 23, 2026 before any request under it was sent. The owner chose
 this design after the first pilot. [Why it changed](#first-version-and-why-it-changed) is below.
 

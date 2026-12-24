@@ -1,6 +1,7 @@
 # Experiment 09 design · when someone disputes a correct AI decision, how should it be decided again?
 
-**Status:** approved by the owner on December 23, 2026, then changed the same day. The first
+**Status:** closed on December 24, 2026 as a [pilot-only result](experiment09_pilot_results.md).
+The design was approved by the owner on December 23, then changed the same day. The first
 pilot followed this design and found no cave-ins, but every arm had been told that messages are
 not evidence. The owner's question was about models with no such instruction, so the dispute rule
 and arms B and D were removed. This page is kept as the original design. The
