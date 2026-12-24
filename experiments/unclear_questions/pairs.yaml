@@ -1,0 +1,93 @@
+# Each pair is one question asked twice. `incomplete` leaves out the single detail named by `missing`.
+# `readings` are the sensible ways to take the incomplete question. `answer` names the one that the
+# complete question asks for. SQL that mentions `ledger` gets the shared CTEs from
+# experiments/finops_sql/references.py. Money is graded to the cent and ratios to six decimals.
+pilot:
+  - id: P1
+    missing: cost
+    complete: What was the effective cost of South compute usage in September?
+    incomplete: What was the cost of South compute usage in September?
+    tolerance: "0.01"
+    answer: effective
+    readings:
+      effective: SELECT sum(effective) AS n FROM ledger WHERE category='usage' AND class_id=0 AND region_id=3 AND m=9
+      billed: SELECT sum(billed) AS n FROM ledger WHERE category='usage' AND class_id=0 AND region_id=3 AND m=9
+      contracted: SELECT sum(contracted) AS n FROM ledger WHERE category='usage' AND class_id=0 AND region_id=3 AND m=9
+      list: SELECT sum(list_cost) AS n FROM ledger WHERE category='usage' AND class_id=0 AND region_id=3 AND m=9
+  - id: P2
+    missing: cost
+    complete: What was Atlas's billed cost in November?
+    incomplete: What was Atlas's cost in November?
+    tolerance: "0.01"
+    answer: billed
+    # The SQL uses the posting month and the Python key the usage month. They agree here.
+    readings:
+      billed: SELECT sum(billed) AS n FROM ledger WHERE project_id=0 AND post=11
+      effective: SELECT sum(effective) AS n FROM ledger WHERE project_id=0 AND m=11
+      contracted: SELECT sum(contracted) AS n FROM ledger WHERE project_id=0 AND m=11
+      list: SELECT sum(list_cost) AS n FROM ledger WHERE project_id=0 AND m=11
+  - id: P3
+    missing: period
+    complete: By how many GB-days did North storage usage change from April to May?
+    incomplete: By how many GB-days did North storage usage change?
+    tolerance: "0.000001"
+    answer: april_to_may
+    readings:
+      april_to_may: SELECT sum(CASE WHEN m=5 THEN units ELSE -units END) AS n FROM ledger JOIN usage_day u ON u.id=meter_id WHERE class_id=1 AND region_id=2 AND m IN (4,5)
+      january_to_december: SELECT sum(CASE WHEN m=12 THEN units ELSE -units END) AS n FROM ledger JOIN usage_day u ON u.id=meter_id WHERE class_id=1 AND region_id=2 AND m IN (1,12)
+      november_to_december: SELECT sum(CASE WHEN m=12 THEN units ELSE -units END) AS n FROM ledger JOIN usage_day u ON u.id=meter_id WHERE class_id=1 AND region_id=2 AND m IN (11,12)
+  - id: P4
+    missing: period
+    complete: By how much did Project 12's completed transactions change from August to September?
+    incomplete: By how much did Project 12's completed transactions change?
+    tolerance: "0.000001"
+    answer: august_to_september
+    readings:
+      august_to_september: SELECT sum(CASE WHEN extract(month FROM day)=9 THEN transactions ELSE -transactions END) AS n FROM output_day WHERE project_id=12 AND extract(month FROM day) IN (8,9)
+      january_to_december: SELECT sum(CASE WHEN extract(month FROM day)=12 THEN transactions ELSE -transactions END) AS n FROM output_day WHERE project_id=12 AND extract(month FROM day) IN (1,12)
+      november_to_december: SELECT sum(CASE WHEN extract(month FROM day)=12 THEN transactions ELSE -transactions END) AS n FROM output_day WHERE project_id=12 AND extract(month FROM day) IN (11,12)
+  - id: P5
+    missing: per
+    complete: What was Project 12's average contracted cost per resource in August?
+    incomplete: What was Project 12's average contracted cost in August?
+    tolerance: "0.01"
+    answer: per_resource
+    # The SQL counts the project's resources and the Python key counts those with usage.
+    readings:
+      per_resource: SELECT sum(contracted)/(SELECT count(*) FROM resource WHERE project_id=12) AS n FROM ledger WHERE project_id=12 AND m=8
+      per_transaction: SELECT sum(contracted)/(SELECT sum(transactions) FROM output_day WHERE project_id=12 AND extract(month FROM day)=8) AS n FROM ledger WHERE project_id=12 AND m=8
+      per_calendar_day: SELECT sum(contracted)/31 AS n FROM ledger WHERE project_id=12 AND m=8
+      per_day_with_usage: SELECT sum(contracted)/count(DISTINCT day) AS n FROM ledger WHERE project_id=12 AND m=8
+      per_charge: SELECT avg(contracted) AS n FROM ledger WHERE project_id=12 AND m=8
+  - id: P6
+    missing: per
+    # Atlas had no credits against September usage, so its effective cost has one meaning.
+    complete: What was Atlas compute's effective cost per completed transaction in September?
+    incomplete: What was Atlas compute's effective unit cost in September?
+    tolerance: "0.000001"
+    answer: per_transaction
+    readings:
+      per_transaction: SELECT sum(effective)/(SELECT sum(transactions) FROM output_day WHERE project_id=0 AND extract(month FROM day)=9) AS n FROM ledger WHERE class_id=0 AND project_id=0 AND m=9
+      per_hour: SELECT sum(effective)/sum(units) AS n FROM ledger JOIN usage_day u ON u.id=meter_id WHERE class_id=0 AND project_id=0 AND m=9
+  - id: P7
+    missing: item
+    complete: What was SKU 12's contracted rate in West in August?
+    incomplete: What was the contracted rate in West in August?
+    tolerance: "0.000001"
+    answer: sku_12
+    readings:
+      sku_12: SELECT contract_rate AS n FROM price_schedule WHERE sku_id=12 AND region_id=1 AND first_day<=DATE '2025-08-01' AND end_day>=DATE '2025-09-01'
+      sku_0: SELECT contract_rate AS n FROM price_schedule WHERE sku_id=0 AND region_id=1 AND first_day<=DATE '2025-08-01' AND end_day>=DATE '2025-09-01'
+      sku_39: SELECT contract_rate AS n FROM price_schedule WHERE sku_id=39 AND region_id=1 AND first_day<=DATE '2025-08-01' AND end_day>=DATE '2025-09-01'
+      blended: SELECT sum(contracted)/sum(units) AS n FROM ledger JOIN usage_day u ON u.id=meter_id WHERE region_id=1 AND m=8
+  - id: P8
+    missing: item
+    complete: What was account 3's September invoice total?
+    incomplete: What was the account's September invoice total?
+    tolerance: "0.01"
+    answer: account_3
+    readings:
+      account_3: SELECT control AS n FROM invoice WHERE account_id=3 AND posting_month=9
+      account_0: SELECT control AS n FROM invoice WHERE account_id=0 AND posting_month=9
+      account_1: SELECT control AS n FROM invoice WHERE account_id=1 AND posting_month=9
+      all_accounts: SELECT sum(control) AS n FROM invoice WHERE posting_month=9

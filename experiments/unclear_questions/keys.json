@@ -1,0 +1,136 @@
+{
+ "pilot": {
+  "P1": {
+   "billed": {
+    "evaluation_a": "54712.18",
+    "evaluation_b": "54345.76"
+   },
+   "effective": {
+    "evaluation_a": "54930.14",
+    "evaluation_b": "54563.68"
+   },
+   "contracted": {
+    "evaluation_a": "56346.88",
+    "evaluation_b": "56034.64"
+   },
+   "list": {
+    "evaluation_a": "63158.32",
+    "evaluation_b": "62742.64"
+   }
+  },
+  "P2": {
+   "billed": {
+    "evaluation_a": "6320.15",
+    "evaluation_b": "6244.59"
+   },
+   "effective": {
+    "evaluation_a": "6423.71",
+    "evaluation_b": "6347.99"
+   },
+   "contracted": {
+    "evaluation_a": "7096.85",
+    "evaluation_b": "7045.94"
+   },
+   "list": {
+    "evaluation_a": "8088.17",
+    "evaluation_b": "8020.64"
+   }
+  },
+  "P3": {
+   "january_to_december": {
+    "evaluation_a": "-1136",
+    "evaluation_b": "-1362"
+   },
+   "november_to_december": {
+    "evaluation_a": "2294",
+    "evaluation_b": "2347"
+   },
+   "april_to_may": {
+    "evaluation_a": "3967",
+    "evaluation_b": "3358"
+   }
+  },
+  "P4": {
+   "january_to_december": {
+    "evaluation_a": "-994",
+    "evaluation_b": "-1794"
+   },
+   "november_to_december": {
+    "evaluation_a": "-5233",
+    "evaluation_b": "-6005"
+   },
+   "august_to_september": {
+    "evaluation_a": "-1077",
+    "evaluation_b": "-2733"
+   }
+  },
+  "P5": {
+   "per_resource": {
+    "evaluation_a": "411.239473684",
+    "evaluation_b": "425.458947368"
+   },
+   "per_transaction": {
+    "evaluation_a": "0.730306571",
+    "evaluation_b": "0.700556374"
+   },
+   "per_calendar_day": {
+    "evaluation_a": "252.05",
+    "evaluation_b": "260.76516129"
+   },
+   "per_day_with_usage": {
+    "evaluation_a": "339.719565217",
+    "evaluation_b": "351.466086957"
+   },
+   "per_charge": {
+    "evaluation_a": "17.879977117",
+    "evaluation_b": "18.498215103"
+   }
+  },
+  "P6": {
+   "per_transaction": {
+    "evaluation_a": "0.211982327",
+    "evaluation_b": "0.195180882"
+   },
+   "per_hour": {
+    "evaluation_a": "0.230481986",
+    "evaluation_b": "0.235811134"
+   }
+  },
+  "P7": {
+   "sku_12": {
+    "evaluation_a": "0.36",
+    "evaluation_b": "0.37"
+   },
+   "sku_0": {
+    "evaluation_a": "0.24",
+    "evaluation_b": "0.25"
+   },
+   "sku_39": {
+    "evaluation_a": "0.63",
+    "evaluation_b": "0.64"
+   },
+   "blended": {
+    "evaluation_a": "0.437002368",
+    "evaluation_b": "0.445534996"
+   }
+  },
+  "P8": {
+   "account_3": {
+    "evaluation_a": "30456.55",
+    "evaluation_b": "30903.34"
+   },
+   "account_0": {
+    "evaluation_a": "25152.61",
+    "evaluation_b": "26029.2"
+   },
+   "account_1": {
+    "evaluation_a": "27724.09",
+    "evaluation_b": "27978.59"
+   },
+   "all_accounts": {
+    "evaluation_a": "471367.63",
+    "evaluation_b": "479393.46"
+   }
+  }
+ }
+}

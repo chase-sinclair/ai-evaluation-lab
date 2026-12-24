@@ -1,25 +1,28 @@
 # Progress — December 24, 2026
 
-## Experiment 10 · unclear questions, second design draft
+## Experiment 10 · unclear questions, pilot frozen
 
-**Status:** design ready for owner review. Nothing is built or sent. [Design](experiment10_unclear_questions_design.md)
+**Status:** design approved December 24, 2026. The pilot is built, tested and frozen. Nothing has been sent. It waits for the owner to read the 8 pairs and approve the digest, revision and cap. [Design](experiment10_unclear_questions_design.md) · [Protocol](../experiments/unclear_questions/protocol.md)
 
 **Question.** When a question leaves out something that changes the answer, does AI ask or guess? Does one sentence telling it to ask fix that? This would be study 04 on the portfolio's Lab page.
 
-**Why it changed.** The first draft (`7261053`) ranked seven ways of checking AI answers on 84 questions. The owner agreed to cut it to the 24 incomplete questions and their complete twins. While cutting it, the sealed answers showed two problems:
-- The "blind spot" rested on Q34, "How far over budget are we for period 6?" All 11 numbers from the four study 02 models with definitions were $421,350.95, the whole-company total, which is a reasonable reading.
-- The old prompt told models to ask and listed what might be missing. So the main comparison is now a plain prompt against one added sentence.
+**Frozen pilot.**
+- Proposal `7f7fed9da9c3493601ec41ef589ddc2b21e0ffd565608028fdf1cd46df318164`, 128 requests: 96 answers and up to 32 reviews.
+- Expected cost about $0.30, proposed cap $2.00. The no-guard worst case is $20.01, so the spending guard enforces the cap.
+- Continue to an evaluation only with at least 5 guesses of 24 on incomplete questions with the plain prompt.
 
-**Key decisions proposed.**
-- 24 pairs, three models, two prompts, three runs. Second-AI checks are secondary.
-- A pilot on 8 separate pairs comes before the evaluation pairs are written. Continue only if the models guess on at least 5 of 24 incomplete questions with the plain prompt.
-- Expected cost is about $5.60: pilot $0.30, outside check $2.80, evaluation $2.50. Proposed caps total $14.00.
-- If the pilot stops the study, Experiment 08 is finished and could fill the page.
+**Key decisions.**
+- The plain prompt never mentions unclear questions. The second prompt adds one sentence.
+- Four kinds of missing detail. "Which savings" was dropped because the definitions already say what savings means.
+- Every key is worked out in SQL and again in Python from the CSV exports, on both snapshots.
+- The dispatcher sends to both providers from one sealed ledger and one spending guard.
+
+**Files.** `experiments/unclear_questions/`, `scripts/acquire_unclear_questions.py`, `tests/test_unclear_questions.py`, the design, this file and `verification.md`.
 
 **Next steps.**
-1. The owner approves or amends the design.
-2. Build the pilot pairs, prompts, scoring, dispatcher and tests offline.
-3. Pilot, then the owner decides whether to continue.
+1. The owner reads the pairs (`python -m experiments.unclear_questions show`) and approves the pilot.
+2. Send it once with both API keys, then score it offline. Scoring needs Docker.
+3. If it continues, write the 24 evaluation pairs, then the outside check. If it stops, Experiment 08 could fill the page.
 
 ## Experiment 09 · closed as a pilot-only result
 

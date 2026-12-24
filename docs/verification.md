@@ -1,5 +1,16 @@
 # Phase 0 / Phase 1 verification
 
+## Experiment 10 · pilot built and frozen, December 24
+
+- Built `experiments/unclear_questions/` with 8 pilot pairs, two prompts, a reviewer, replay and scoring, plus a one-shot dispatcher for both providers. No inference was sent and no earlier experiment's files changed.
+- All 29 pinned answers agree between SQL in the isolated sandbox and separate Python over the CSV exports, on both snapshots: `python -m experiments.unclear_questions keys`. This check caught one draft question with two fair answers, which was rewritten.
+- Mocked runs through both provider SDKs cover a clean run, refusals, exhausted output, six faults per provider, the spending guard and tampering. They test software only.
+- Prices read again on December 24: OpenAI's pricing page for `gpt-6-luna` and `gpt-6.1-sol`, and Anthropic's documentation for `claude-haiku-5-5`. None had changed.
+- Corrected the approved design's count of needless questions in the old runs, from 32, 15 and 22 of 96 to 19, 11 and 7 of 78. Six old questions name no cost type, so asking about them was reasonable. Accepted scores are unchanged.
+- Frozen pilot proposal `7f7fed9da9c3493601ec41ef589ddc2b21e0ffd565608028fdf1cd46df318164`.
+- `uv run --offline pytest -q`, run as parallel shards covering all 39 test files, passed 599 tests with 8 skips. The skipped key test passed separately with the snapshots and Docker. `uv run --offline ruff check .`, `uv run --offline ruff format --check .` (284 files) and `git diff --check` passed.
+- Not done: owner approval of the pilot. Whether these models guess is unknown until it runs.
+
 ## Experiment 10 · second design draft, December 24
 
 - Documentation only. No code, prompt, question or frozen record changed, and no inference was sent. The first draft's file was renamed.

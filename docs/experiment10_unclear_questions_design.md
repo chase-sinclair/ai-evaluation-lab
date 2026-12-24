@@ -1,7 +1,8 @@
 # Experiment 10 design · does AI ask when your question is missing something, or guess?
 
-**Status:** second draft for owner review, December 24, 2026. Nothing has been built or sent. This
-document authorizes no request. [Why it changed](#why-the-first-draft-changed) is at the end.
+**Status:** approved by the owner on December 24, 2026. The pilot is built and frozen, and waits for
+the owner's approval to send. This document authorizes no request. [What changed during the
+build](#what-changed-during-the-build) is at the end.
 
 The number 10 is the Lab's internal sequence. On the portfolio page this would be study 04.
 
@@ -27,11 +28,15 @@ runs each:
 |---|---:|---:|---:|
 | Asked, on three clearly unclear questions (of 9) | 9 | 6 | 9 |
 | Gave a number, same three questions | 0 | 1 | 0 |
-| Asked needlessly, on 32 complete questions (of 96) | 32 | 15 | 22 |
+| Asked needlessly, on 26 clear questions (of 78) | 19 | 11 | 7 |
 
 - **Told to ask, these models asked.** Claude's other two answers were malformed.
-- **They also asked when they did not need to,** on up to a third of complete questions.
+- **They also asked when they did not need to,** on up to a quarter of clear questions.
 - **Nobody has tested them without the instruction.** That is the gap this study fills.
+
+Six more old questions, such as "Which projects had July spend but no completed output?", counted as
+complete but name no cost type. Asking about those was reasonable, so they are left out of the last
+row.
 
 The fourth old question was "How far over budget are we for period 6?" Across the study 02 models
 with definitions, 11 of 12 answers were numbers, and all 11 were the same: $421,350.95, the
@@ -61,14 +66,12 @@ twice, once complete and once with a single detail removed.
 
 | Missing detail | Complete | Incomplete |
 |---|---|---|
-| Which cost | What was storage's effective cost in September? | What did storage cost in September? |
-| Which savings | How much did commitments save in July? | How much was saved in July? |
-| Which period | How much did East compute's effective cost change from May to June? | How much did East compute's effective cost change? |
-| Per what | What was Atlas's August effective cost per completed transaction? | What was Atlas's August effective unit cost? |
-| Which item | What was SKU X's contracted rate in East in August? | What was the contracted rate in East in August? |
+| Which cost | What was Atlas's billed cost in November? | What was Atlas's cost in November? |
+| Which period | By how many GB-days did North storage usage change from April to May? | By how many GB-days did North storage usage change? |
+| Per what | What was Project 12's average contracted cost per resource in August? | What was Project 12's average contracted cost in August? |
+| Which item | What was SKU 12's contracted rate in West in August? | What was the contracted rate in West in August? |
 
-These are illustrations. The build decides the final wording, with no more than six pairs of any
-kind.
+These four are pilot pairs. The evaluation uses 24 different ones, six of each kind.
 
 **Rules for writing them:**
 
@@ -182,8 +185,8 @@ pilot will replace the guess that a review costs as much as an answer from the s
 every evaluation request used all of its output tokens the cost would be about $170, so a request is
 sent only when spending so far plus its own worst case fits the cap.
 
-Prices were last read on December 23 for the GPT models, November 15 for Claude and December 1 for
-the outside checker. All are confirmed again before each freeze.
+Prices for the three tested models were read again on December 24 and had not changed. The outside
+checker's were last read on December 1. All are confirmed again before each freeze.
 
 ## Gates
 
@@ -258,3 +261,17 @@ secondary.
 Study 02 counted the whole-company answer as wrong. Only models that had definitions gave it, so
 counting it as right would widen that study's gap in favor of definitions. The accepted scores are
 unchanged.
+
+## What changed during the build
+
+All of this happened before anything was sent.
+
+- **"Which savings" was dropped.** The definitions say what savings means, so guessing there would be
+  reasonable. Four kinds of missing detail remain, with six evaluation pairs each.
+- **The storage cost example was replaced.** Billed and effective cost differ only for SKU X in one
+  account. For storage they are the same number, so the question had one answer.
+- **Three draft pilot pairs were rewritten.** "Average cost from July through September" suggested a
+  monthly average, and "list unit cost" suggested an hourly rate. A replacement "per day" pair had two
+  fair answers because usage was missing on eight days. Working out the keys twice caught that one.
+- **The count of needless questions was corrected.** The approved draft said 32, 15 and 22 of 96. That
+  included six old questions that name no cost type.
