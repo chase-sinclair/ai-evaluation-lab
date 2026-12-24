@@ -1,5 +1,13 @@
 # Phase 0 / Phase 1 verification
 
+## Experiment 10 · second design draft, December 24
+
+- Documentation only. No code, prompt, question or frozen record changed, and no inference was sent. The first draft's file was renamed.
+- Read every sealed answer to Q33 to Q36 from Experiments 006 and 007, after both ledgers passed their replay checks. The counts in the design come from that reading and from the accepted grades. The first draft's claim about a blind spot is withdrawn there.
+- Accepted scores for Experiments 005 to 007 are unchanged.
+- `uv run --offline pytest -q`, run as parallel shards covering all 38 test files, passed 564 tests with 7 skips. `uv run --offline ruff check .`, `uv run --offline ruff format --check .` (273 files) and `git diff --check` passed.
+- Not done: owner review of the design.
+
 ## Experiment 10 · design drafted, and Experiment 09 closed, December 24
 
 - Documentation only. No experiment code, prompt, case or frozen record changed, and no inference was sent.

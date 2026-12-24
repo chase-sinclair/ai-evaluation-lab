@@ -1,25 +1,25 @@
 # Progress — December 24, 2026
 
-## Experiment 10 · answer checks, design drafted
+## Experiment 10 · unclear questions, second design draft
 
-**Status:** design ready for owner review. Nothing is built or sent. [Design](experiment10_answer_checks_design.md)
+**Status:** design ready for owner review. Nothing is built or sent. [Design](experiment10_unclear_questions_design.md)
 
-**Question.** Which AI answers does a person need to check? The owner asked for one more study to complete the portfolio's Lab page, which has three studies. This would be study 04 there.
+**Question.** When a question leaves out something that changes the answer, does AI ask or guess? Does one sentence telling it to ask fix that? This would be study 04 on the portfolio's Lab page.
 
-**Why this one.** Study 01 on the page says a person needs to check the answers and does not say which. The workload also avoids the ceiling that flattened Experiments 08 and 09, because models do get these finance questions wrong.
-
-**Exploratory basis.** The sealed answers from Experiments 006 and 007 were compared with each other offline. No request was sent. The comparison shaped the options, size and predictions, and the design says so. It ran from an uncommitted scratch script. The build adds it as tested code.
+**Why it changed.** The first draft (`7261053`) ranked seven ways of checking AI answers on 84 questions. The owner agreed to cut it to the 24 incomplete questions and their complete twins. While cutting it, the sealed answers showed two problems:
+- The "blind spot" rested on Q34, "How far over budget are we for period 6?" All 11 numbers from the four study 02 models with definitions were $421,350.95, the whole-company total, which is a reasonable reading.
+- The old prompt told models to ask and listed what might be missing. So the main comparison is now a plain prompt against one added sentence.
 
 **Key decisions proposed.**
-- 60 complete and 24 incomplete new questions, seven options, three runs.
-- The stronger model alone is a full option. On the old questions it beat every check on a low-cost model.
-- All grading is by code. Any number given for an incomplete question is wrong.
-- Expected cost is about $8.20: pilot $0.40, outside check of the answers $4.90, evaluation $2.90. Proposed caps total $20.00.
+- 24 pairs, three models, two prompts, three runs. Second-AI checks are secondary.
+- A pilot on 8 separate pairs comes before the evaluation pairs are written. Continue only if the models guess on at least 5 of 24 incomplete questions with the plain prompt.
+- Expected cost is about $5.60: pilot $0.30, outside check $2.80, evaluation $2.50. Proposed caps total $14.00.
+- If the pilot stops the study, Experiment 08 is finished and could fill the page.
 
 **Next steps.**
 1. The owner approves or amends the design.
-2. Offline build: 84 questions, keys worked out twice, reviewer prompt, scoring, dispatcher and tests.
-3. Pilot, outside check, freeze and one sealed run, each with owner approval.
+2. Build the pilot pairs, prompts, scoring, dispatcher and tests offline.
+3. Pilot, then the owner decides whether to continue.
 
 ## Experiment 09 · closed as a pilot-only result
 
