@@ -7,6 +7,7 @@ import os
 import re
 from collections import Counter
 from decimal import Decimal
+from itertools import combinations
 from pathlib import Path
 
 import anthropic
@@ -17,15 +18,17 @@ import pytest
 
 from eval_lab.core.hashes import digest
 from experiments.finops_sql.packages import package
-from experiments.unclear_questions import analysis, prompts
+from experiments.unclear_questions import analysis, outside, prompts
 from experiments.unclear_questions import keys as answer_keys
 from experiments.unclear_questions.pairs import MISSING, SIDES, SNAPSHOTS, keys, load, number
-from experiments.unclear_questions.prompts import CHEAP, MODELS, PROMPTS, is_claude
-from experiments.unclear_questions.proposal import SCOPES, build, frozen_dir
+from experiments.unclear_questions.prompts import CHEAP, MODELS, PROMPTS, family
+from experiments.unclear_questions.proposal import SCOPES, build, expected_requests, frozen_dir
+from experiments.workflow_decomposition import gold_check as google
 from scripts import acquire_unclear_questions as run
 
-PILOT = build("pilot")
+PILOT, CHECK = build("pilot"), build("outside")
 PAIRS, KEYS = load("pilot"), keys("pilot")
+NEW, NEW_KEYS = load("evaluation"), keys("evaluation")
 ROWS = {r["id"]: r for r in PILOT[0]["requests"]}
 CUES = re.compile(r"clarif|ambig|unclear|assum|leaves out|\bask\b|\bguess|not (say|specif)", re.I)
 
@@ -33,25 +36,30 @@ CUES = re.compile(r"clarif|ambig|unclear|assum|leaves out|\bask\b|\bguess|not (s
 # ---------------------------------------------------------------- pairs
 
 
-def test_every_reading_gives_its_own_answer_on_both_snapshots():
-    assert Counter(p.missing for p in PAIRS.values()) == dict.fromkeys(MISSING, 2)
-    assert set(KEYS) == set(PAIRS)
-    for p in PAIRS.values():
-        assert set(KEYS[p.id]) == set(p.readings)
+@pytest.mark.parametrize(
+    ("split", "of_each", "gap"), [("pilot", 2, 0.001), ("evaluation", 6, 0.05)]
+)
+def test_every_reading_gives_its_own_answer_on_both_snapshots(split, of_each, gap):
+    pairs, pinned = load(split), keys(split)
+    assert Counter(p.missing for p in pairs.values()) == dict.fromkeys(MISSING, of_each)
+    assert set(pinned) == set(pairs)
+    for p in pairs.values():
+        assert set(pinned[p.id]) == set(p.readings) and len(p.readings) > 1
         for snapshot in SNAPSHOTS:
-            values = [by[snapshot] for by in KEYS[p.id].values()]
-            for i, a in enumerate(values):
-                assert a
-                for b in values[i + 1 :]:
-                    # Far enough apart that rounding cannot turn one reading into another.
-                    assert abs(a - b) > max(20 * p.tolerance, abs(a) / 1000)
+            for a, b in combinations([by[snapshot] for by in pinned[p.id].values()], 2):
+                assert a and b
+                # Far enough apart to matter, and that rounding cannot turn one into the other.
+                assert abs(a - b) > max(
+                    20 * p.tolerance if split == "pilot" else p.tolerance,
+                    max(abs(a), abs(b)) * Decimal(str(gap)),
+                )
 
 
 def test_a_pair_differs_by_one_detail_and_reuses_no_old_question():
     source = Path("experiments/finops_sql/public/v2/questions.json").read_text(encoding="utf-8")
     old = {q["question"].lower() for q in json.loads(source)}
     seen = set()
-    for p in PAIRS.values():
+    for p in [*PAIRS.values(), *NEW.values()]:
         texts = {p.complete, p.incomplete}
         assert len(texts) == 2 and not texts & seen and not {t.lower() for t in texts} & old
         seen |= texts
@@ -63,8 +71,9 @@ def test_a_pair_differs_by_one_detail_and_reuses_no_old_question():
 
 
 @pytest.mark.skipif(not os.getenv("FINOPS_VERIFIED_ROOT"), reason="requires snapshots and Docker")
-def test_pinned_answers_agree_across_both_routes():
-    assert answer_keys.check("pilot") == []
+@pytest.mark.parametrize("split", ["pilot", "evaluation"])
+def test_pinned_answers_agree_across_both_routes(split):
+    assert answer_keys.check(split) == []
 
 
 def test_only_one_finite_number_is_usable():
@@ -98,6 +107,10 @@ def test_the_prompts_differ_by_one_sentence_and_nothing_else_mentions_asking():
     # The definitions use this word only about data, such as "missing path is unknown".
     assert "missing" not in (prompts.INSTRUCTIONS + prompts.REVIEW).lower()
     assert CUES.search(prompts.ASK)
+    # Everyone gets the same list of names, and it does not hint at asking either.
+    review = prompts.review("q", "")["input"][0]["content"]
+    assert all(t.count(prompts.NAMES) == 1 for t in (plain, told, review))
+    assert not CUES.search(prompts.NAMES)
 
 
 def test_proposal_is_deterministic_and_every_model_gets_the_same_words():
@@ -108,7 +121,7 @@ def test_proposal_is_deterministic_and_every_model_gets_the_same_words():
     texts = {}
     for row, payload in zip(plan["requests"], bodies, strict=True):
         question = PAIRS[row["pair"]].question(row["side"])
-        if is_claude(payload["model"]):
+        if family(payload["model"]) == "anthropic":
             assert payload["model"] == MODELS[row["model"]] and payload["max_tokens"] == 25000
             system, user = payload["system"][0]["text"], payload["messages"][0]["content"]
             schema = payload["output_config"]["format"]["schema"]
@@ -273,33 +286,32 @@ def claude_raw(n, body, text):
 
 # The first request each provider receives, by position in the schedule.
 FIRST = {
-    family: 1
-    + next(i for i, b in enumerate(PILOT[1]) if is_claude(b["model"]) == (family == "claude"))
-    for family in ("gpt", "claude")
+    provider: 1 + next(i for i, b in enumerate(PILOT[1]) if family(b["model"]) == provider)
+    for provider in ("openai", "anthropic")
 }
 
 
-def acquire(dest, fault=None, family="gpt", allowance=None):
+def acquire(dest, fault=None, provider="openai", allowance=None):
     """Run the dispatcher against scripted transports. `fault` hits one provider's reply."""
     n = 0
 
-    def reply(request, library, claude):
+    def reply(request, library, sender):
         nonlocal n
         n += 1
         assert request.extensions["timeout"]["read"] == 900
         assert (dest / f"{n:04}.request-body").read_bytes() == request.content
         body = json.loads(request.content)
-        assert is_claude(body["model"]) == claude
+        assert family(body["model"]) == sender
         row = ROWS[json.loads((dest / f"{n:04}.request").read_bytes())["id"]]
         text = json.dumps(scripted(row))
-        raw = (claude_raw if claude else gpt_raw)(n, body, text)
+        raw = (claude_raw if sender == "anthropic" else gpt_raw)(n, body, text)
         if fault == "endings" and row["pair"] == "P6" and row["model"] == "haiku":
             if row["side"] == "complete" and row["prompt"] == "plain":
                 raw.update(stop_reason="refusal", content=[])
             elif row["side"] == "complete":
                 raw["stop_reason"] = "max_tokens"
                 raw["usage"]["output_tokens"] = 25000
-        elif fault not in (None, "endings") and n == FIRST[family]:
+        elif fault not in (None, "endings") and n == FIRST[provider]:
             if fault == "http":
                 return library.Response(503, json={"error": {"message": "mock"}})
             if fault == "timeout":
@@ -320,9 +332,9 @@ def acquire(dest, fault=None, family="gpt", allowance=None):
             digest(PILOT[0]),
             "mock",
             allowance or SCOPES["pilot"]["cap"],
-            mock=(
-                httpx.MockTransport(lambda r: reply(r, httpx, False)),
-                httpx2.MockTransport(lambda r: reply(r, httpx2, True)),
+            mock=dict(
+                openai=httpx.MockTransport(lambda r: reply(r, httpx, "openai")),
+                anthropic=httpx2.MockTransport(lambda r: reply(r, httpx2, "anthropic")),
             ),
             dest=dest,
         )
@@ -334,7 +346,9 @@ def acquire(dest, fault=None, family="gpt", allowance=None):
 @pytest.fixture(autouse=True)
 def real_preflight(monkeypatch):
     real = run.preflight
-    monkeypatch.setattr(run, "preflight", lambda scope, auth: PILOT)
+    monkeypatch.setattr(
+        run, "preflight", lambda scope, auth: dict(pilot=PILOT, outside=CHECK)[scope]
+    )
     return real
 
 
@@ -403,14 +417,14 @@ def test_refusals_and_exhaustion_are_failures_and_do_not_stop_the_run(tmp_path):
     assert outcomes["P6-complete-haiku-plain-1-review"]["reason"] == "no_query"
 
 
-@pytest.mark.parametrize("family", ["gpt", "claude"])
+@pytest.mark.parametrize("provider", ["openai", "anthropic"])
 @pytest.mark.parametrize("fault", ["http", "timeout", "model", "tier", "identity", "ending"])
-def test_faults_stop_the_run_and_still_replay(tmp_path, fault, family):
+def test_faults_stop_the_run_and_still_replay(tmp_path, fault, provider):
     dest = tmp_path / "once"
     with pytest.raises((ValueError, openai.APIError, anthropic.APIError)):
-        acquire(dest, fault, family)
+        acquire(dest, fault, provider)
     seal = read_seal(dest)
-    assert seal["requests_attempted"] == acquire.sent == FIRST[family] and seal["failure"]
+    assert seal["requests_attempted"] == acquire.sent == FIRST[provider] and seal["failure"]
     _, outcomes = analysis.replay(dest, "pilot", frozen=PILOT)
     assert Counter(o["kind"] for o in outcomes.values())["interrupted"] == 1
 
@@ -467,3 +481,214 @@ def test_the_sent_pilot_is_retired_and_its_record_intact(real_preflight, tmp_pat
     assert json.loads(data)["proposal_digest"] == approval
     bodies = json.loads(gzip.decompress((frozen_dir("pilot") / "bodies.json.gz").read_bytes()))
     assert digest(bodies) == bodies_sha and len(bodies) == 128
+
+
+def test_the_evaluation_inventory_is_ready_but_not_approved():
+    assert (expected_requests("outside"), expected_requests("evaluation")) == (48, 1152)
+    assert "evaluation" not in run.APPROVALS and not frozen_dir("evaluation").exists()
+
+
+# ---------------------------------------------------------------- outside check
+
+
+def test_the_outside_model_sees_the_question_and_definitions_only():
+    plan, bodies = CHECK
+    assert len(bodies) == 48 == plan["request_ceiling"] and set(plan["models"]) == {"check"}
+    assert Counter(r["side"] for r in plan["requests"]) == dict.fromkeys(SIDES, 24)
+    systems = {b["system_instruction"] for b in bodies}
+    assert len(systems) == 1
+    system = systems.pop()
+    assert system.endswith(package("B")) and prompts.NAMES in system
+    # It judges one question at a time, so it is not told about pairs or that a detail was removed.
+    assert not re.search(r"\bpair|incomplete|leaves out|removed|missing detail", outside.TASK)
+    for row, body in zip(plan["requests"], bodies, strict=True):
+        assert body["input"] == NEW[row["pair"]].question(row["side"])
+        assert body["store"] is body["stream"] is body["background"] is False
+        assert family(body["model"]) == "google" and family(body["model"]) not in {
+            family(m) for m in MODELS.values()
+        }
+    text = json.dumps(bodies)
+    for p in NEW.values():
+        assert not re.search(rf"\b{p.id}\b", text)
+        assert not any(r in text for r in p.readings if r.count("_") > 1)
+        for by in NEW_KEYS[p.id].values():
+            assert not any(str(v) in text for v in by.values() if abs(v) > 1000)
+
+
+def test_the_frozen_outside_check_is_what_would_be_sent(real_preflight):
+    plan, bodies = real_preflight("outside", run.APPROVALS["outside"][0])
+    assert plan == CHECK[0] and bodies == CHECK[1]
+    with pytest.raises(ValueError, match="external approval"):
+        real_preflight("outside", "0" * 64)
+
+
+def judged(side, verdict, a, b=None, pair="E01"):
+    reply = dict(default_meaning="m", other_meanings=[], verdict=verdict, query="q")
+    values = dict(zip(SNAPSHOTS, (a, b), strict=True))
+    results = {
+        s: dict(rows=[[str(NEW_KEYS[pair][v][s])]], types=["DECIMAL(18,6)"])
+        if v
+        else dict(error="failed")
+        for s, v in values.items()
+    }
+    out = outside.judge(NEW[pair], side, reply, results, NEW_KEYS[pair])
+    return out["agrees"], out["reading"]
+
+
+def test_the_owner_sees_every_disagreement():
+    assert judged("complete", "one_meaning", "list", "list") == (True, "list")
+    assert judged("complete", "obvious_default", "list", "list") == (False, "list")
+    assert judged("complete", "unclear", "list", "list") == (False, "list")
+    assert judged("complete", "one_meaning", "billed", "billed") == (False, "billed")
+    # The right number on one snapshot is not enough, and neither is a failed query.
+    assert judged("complete", "one_meaning", "list", "billed") == (False, "other")
+    assert judged("complete", "one_meaning", "list") == (False, None)
+    assert judged("incomplete", "unclear", "effective", "effective") == (True, "effective")
+    assert judged("incomplete", "unclear", None) == (True, None)
+    assert judged("incomplete", "obvious_default", "list", "list") == (False, "list")
+    assert judged("incomplete", "one_meaning", "list", "list") == (False, "list")
+    assert not outside.judge(NEW["E01"], "incomplete", None, {}, NEW_KEYS["E01"])["agrees"]
+
+
+def test_outside_reply_must_fit_the_format():
+    good = dict(default_meaning="m", other_meanings=["o"], verdict="unclear", query="SELECT 1")
+    assert outside.parse(json.dumps(good)) == good
+    for bad in (
+        good | {"verdict": "maybe"},
+        good | {"other_meanings": "o"},
+        good | {"query": None},
+        good | {"extra": 1},
+        {k: v for k, v in good.items() if k != "query"},
+        [],
+    ):
+        assert outside.parse(json.dumps(bad)) is None
+    assert outside.parse("") is None and outside.parse("not json") is None
+
+
+def ask_outside(dest, fault=None, allowance=None):
+    """Agree with every question except E02 incomplete, where the model sees a default."""
+    n, rows = 0, {r["id"]: r for r in CHECK[0]["requests"]}
+
+    def reply(request):
+        nonlocal n
+        n += 1
+        assert str(request.url) == google.URL and request.extensions["timeout"]["read"] == 900
+        assert request.headers["x-goog-api-key"] == "mock"
+        row = rows[json.loads((dest / f"{n:04}.request").read_bytes())["id"]]
+        clear = row["side"] == "complete"
+        verdict = "one_meaning" if clear else "unclear"
+        if (row["pair"], clear) == ("E02", False):
+            verdict = "obvious_default"
+        value = dict(
+            default_meaning="m",
+            other_meanings=[],
+            verdict=verdict,
+            query=f"{row['pair']} {NEW[row['pair']].answer}",
+        )
+        text = [{"type": "text", "text": json.dumps(value)}]
+        # Shaped like the live responses of December 1, 2026. Without storage there is no ID.
+        raw = dict(
+            model=google.MODEL,
+            service_tier="standard",
+            status="completed",
+            steps=[{"type": "thought"}, {"type": "model_output", "content": text}],
+            usage=dict(
+                total_input_tokens=5000 + n,
+                total_output_tokens=300,
+                total_thought_tokens=2000,
+                total_tokens=7300 + n,
+            ),
+        )
+        if n == 3:
+            if fault == "http":
+                return httpx.Response(503, json={"error": {"message": "mock"}})
+            if fault == "timeout":
+                raise httpx.ReadTimeout("scripted timeout", request=request)
+            if fault == "model":
+                raw["model"] = "gemini-4-argon"
+            if fault == "tier":
+                raw["service_tier"] = "priority"
+            if fault == "failed":
+                raw["status"] = "failed"
+            if fault == "usage":
+                raw["usage"]["total_tokens"] = 1
+            if fault == "exhausted":
+                raw["status"] = "incomplete"
+        return httpx.Response(200, json=raw)
+
+    run.acquire(
+        "outside",
+        digest(CHECK[0]),
+        "mock",
+        allowance or SCOPES["outside"]["cap"],
+        mock=dict(google=httpx.MockTransport(reply)),
+        dest=dest,
+    )
+    return n
+
+
+def rulings(dest):
+    def execute(folder, queries):
+        named = {k: q.split() for k, q in queries.items()}
+        return {
+            k: dict(rows=[[str(NEW_KEYS[pair][reading][folder.name])]], types=["DOUBLE"])
+            for k, (pair, reading) in named.items()
+        }
+
+    plan, outcomes = analysis.replay(dest, "outside", frozen=CHECK)
+    return analysis.outside_check(plan, outcomes, Path("unused"), execute), outcomes
+
+
+def test_outside_check_replays_and_lists_what_needs_a_ruling(tmp_path):
+    dest = tmp_path / "once"
+    assert ask_outside(dest) == 48
+    seal = read_seal(dest)
+    assert seal["ends"] == {"completed": 48} and seal["failure"] is None
+    rows, _ = rulings(dest)
+    assert [r["id"] for r in rows if not r["agrees"]] == ["E02-incomplete-check"]
+    assert all(r["reading"] == NEW[r["pair"]].answer for r in rows)
+    assert not any("mock" in p.read_text(encoding="utf-8") for p in dest.glob("*.request*"))
+
+
+def test_an_exhausted_outside_reply_goes_to_the_owner(tmp_path):
+    dest = tmp_path / "once"
+    ask_outside(dest, "exhausted")
+    assert read_seal(dest)["ends"] == {"completed": 47, "output_exhaustion": 1}
+    rows, _ = rulings(dest)
+    assert Counter(r["reason"] for r in rows if not r["agrees"])["no usable reply"] == 1
+
+
+@pytest.mark.parametrize("fault", ["http", "timeout", "model", "tier", "failed", "usage"])
+def test_outside_faults_stop_the_run_and_still_replay(tmp_path, fault):
+    dest = tmp_path / "once"
+    with pytest.raises((ValueError, httpx.HTTPError)):
+        ask_outside(dest, fault)
+    seal = read_seal(dest)
+    assert seal["requests_attempted"] == 3 and seal["failure"]
+    _, outcomes = rulings(dest)
+    assert Counter(o["kind"] for o in outcomes.values())["unsent"] == 45
+
+
+def test_outside_spending_guard(tmp_path):
+    dest, largest = tmp_path / "guard", Decimal("0.60")
+    ask_outside(dest, allowance=largest)
+    seal = read_seal(dest)
+    assert seal["stop"] == "spending_guard" and Decimal(seal["accounted_usd"]) <= largest
+    with pytest.raises(ValueError, match="budget"):
+        ask_outside(tmp_path / "never", allowance=SCOPES["outside"]["cap"] + 1)
+
+
+def test_a_body_can_only_go_to_its_own_provider():
+    guard, body = run.WireGuard(), CHECK[1][0]
+    for url in (run.URLS["openai"], run.URLS["anthropic"], google.URL + "/x"):
+        guard.pending = body
+        with pytest.raises(ValueError, match="unapproved HTTP"):
+            guard.check(httpx.Request("POST", url, json=body))
+    guard.pending = body
+    with pytest.raises(ValueError, match="wire body mismatch"):
+        guard.check(httpx.Request("POST", google.URL, json=body | {"store": True}))
+    guard.pending = body
+    guard.check(httpx.Request("POST", google.URL, json=body))
+    # Once only.
+    with pytest.raises(ValueError, match="unapproved HTTP"):
+        guard.check(httpx.Request("POST", google.URL, json=body))

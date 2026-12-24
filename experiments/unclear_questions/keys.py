@@ -31,11 +31,14 @@ class Books:
         }
         service = {r["id"]: names["service_class"][r["class_id"]] for r in read("service")}
         kind = {r["id"]: service[r["service_id"]] for r in read("sku")}
+        account_of = {r["id"]: r["account_id"] for r in read("project")}
         place = {
             r["id"]: dict(
                 project=names["project"][r["project_id"]],
                 region=names["region"][r["region_id"]],
                 kind=kind[r["sku_id"]],
+                sku=r["sku_id"],
+                account=account_of[r["project_id"]],
             )
             for r in read("resource")
         }
@@ -61,12 +64,17 @@ class Books:
             (names["project"][r["project_id"]], int(r["day"][5:7]), int(r["transactions"]))
             for r in read("output_day")
         ]
-        self.rates = {
-            (r["sku_id"], names["region"][r["region_id"]], r["first_day"]): Decimal(
-                r["contract_rate"]
-            )
-            for r in read("price_schedule")
-        }
+        self.rates, self.list_rates = (
+            {
+                (r["sku_id"], names["region"][r["region_id"]], r["first_day"]): Decimal(r[column])
+                for r in read("price_schedule")
+            }
+            for column in ("contract_rate", "list_rate")
+        )
+        self.covered = {}
+        for a in read("commitment_application"):
+            key = a["contract_id"], int(latest[a["charge_id"]][1]["day"][5:7])
+            self.covered[key] = self.covered.get(key, 0) + int(a["covered"])
         # Invoice totals come from the latest charges, not from the invoice control column.
         account = {r["id"]: (r["account_id"], r["posting_month"]) for r in read("invoice")}
         self.invoiced = {}
@@ -83,11 +91,15 @@ class Books:
             )
         )
 
-    def done(self, project, month):
-        return Decimal(sum(n for p, m, n in self.output if p == project and m == month))
+    def done(self, project, *months):
+        """Completed transactions, for one project or for all of them."""
+        return Decimal(sum(n for p, m, n in self.output if project in (p, None) and m in months))
 
 
-def work_out(b: Books) -> dict[str, dict[str, Decimal]]:
+YEAR = range(1, 13)
+
+
+def pilot(b: Books) -> dict[str, dict[str, Decimal]]:
     out = {}
     compute = dict(kind="compute", region="South")
     bases = {f.removesuffix("_cost"): f for f in MONEY}
@@ -126,13 +138,120 @@ def work_out(b: Books) -> dict[str, dict[str, Decimal]]:
     return out
 
 
+def evaluation(b: Books) -> dict[str, dict[str, Decimal]]:
+    def change(measure, **spans):
+        return {name: measure(z) - measure(a) for name, (a, z) in spans.items()}
+
+    out = {}
+    scopes = dict(
+        E01=((3,), dict(sku="0", region="West")),
+        E02=((5,), dict(account="0", kind="compute")),
+        E03=((10,), dict(resource="160")),
+        E04=((4, 5, 6), dict(sku="0", region="South")),
+        E05=((6,), dict(project="Project 16", kind="compute")),
+        E06=((12,), dict(project="Project 32", kind="compute")),
+    )
+    for pair, (months, where) in scopes.items():
+        out[pair] = {f.removesuffix("_cost"): b.total(f, *months, **where) for f in MONEY}
+    ends = dict(january_to_december=(1, 12), november_to_december=(11, 12))
+    out["E07"] = change(
+        lambda m: b.total("units", m, kind="compute", region="East"),
+        february_to_march=(2, 3),
+        **ends,
+    )
+    out["E08"] = change(
+        lambda m: b.total("list_cost", m, kind="network", region="West"),
+        october_to_november=(10, 11),
+        **ends,
+    )
+    out["E09"] = change(
+        lambda m: b.total("effective", m, project="Project 18"), march_to_april=(3, 4), **ends
+    )
+    spans = dict(february=(2,), january=(1,), december=(12,), whole_year=YEAR)
+    out["E10"] = {r: b.total("list_cost", *m, project="Project 27") for r, m in spans.items()}
+    spans = dict(
+        third_quarter=(7, 8, 9),
+        first_quarter=(1, 2, 3),
+        fourth_quarter=(10, 11, 12),
+        whole_year=YEAR,
+    )
+    out["E11"] = {r: b.done("Project 5", *m) for r, m in spans.items()}
+    north = dict(kind="network", region="North")
+    days = dict(august_14="2025-08-14", january_1="2025-01-01", december_31="2025-12-31")
+    out["E12"] = {r: b.total("units", *YEAR, day=d, **north) for r, d in days.items()}
+    out["E12"]["whole_year"] = b.total("units", *YEAR, **north)
+    east = [r for r in b.rows if (r["kind"], r["region"], r["month"]) == ("network", "East", 9)]
+    cost = sum(r["list_cost"] for r in east)
+    out["E13"] = dict(
+        per_gb=cost / sum(r["units"] for r in east),
+        per_day=cost / len({r["day"] for r in east}),
+        per_resource=cost / len({r["resource"] for r in east}),
+        per_charge=cost / len(east),
+    )
+    ten = [r for r in b.rows if (r["project"], r["month"]) == ("Project 10", 5)]
+    cost = sum(r["contracted"] for r in ten)
+    out["E14"] = dict(
+        per_transaction=cost / b.done("Project 10", 5),
+        per_day=cost / 31,
+        per_day_with_usage=cost / len({r["day"] for r in ten}),
+        per_resource=cost / len({r["resource"] for r in ten}),
+        per_charge=cost / len(ten),
+    )
+    part = b.total("list_cost", 7, sku="0", region="East")
+    out["E15"] = dict(
+        of_all_east_usage=part / b.total("list_cost", 7, region="East"),
+        of_all_sku_x_usage=part / b.total("list_cost", 7, sku="0"),
+        of_all_usage=part / b.total("list_cost", 7),
+    )
+    part = b.total("contracted", 10, project="Project 8", kind="compute")
+    out["E16"] = dict(
+        of_all_project_8_usage=part / b.total("contracted", 10, project="Project 8"),
+        of_all_compute_usage=part / b.total("contracted", 10, kind="compute"),
+        of_all_usage=part / b.total("contracted", 10),
+    )
+    june = b.done("Project 2", 6)
+    projects = {p for p, m, _ in b.output if m == 6}
+    out["E17"] = dict(
+        than_the_average_project=june - b.done(None, 6) / len(projects),
+        than_its_average_month=june - b.done("Project 2", *YEAR) / 12,
+    )
+    compute = dict(kind="compute", region="East")
+    august = b.total("list_cost", 8, **compute)
+    out["E18"] = dict(
+        than_in_may=august - b.total("list_cost", 5, **compute),
+        than_in_july=august - b.total("list_cost", 7, **compute),
+        than_in_west=august - b.total("list_cost", 8, kind="compute", region="West"),
+        than_at_contracted_price=august - b.total("contracted", 8, **compute),
+    )
+    who = dict(project_41="Project 41", atlas="Atlas", project_1="Project 1", all_projects=None)
+    out["E19"] = {r: b.done(p, 5) for r, p in who.items()}
+    out["E20"] = {
+        g.lower(): b.list_rates["18", g, "2025-01-01"] for g in ("North", "East", "West", "South")
+    }
+    out["E21"] = {f"r{r}": b.total("units", 6, resource=str(r)) for r in (253, 0, 3)}
+    out["E21"]["all_compute"] = b.total("units", 6, kind="compute")
+    out["E22"] = {f"k{k}": Decimal(b.covered[str(k), 4]) for k in (2, 3)}
+    out["E22"]["both"] = out["E22"]["k2"] + out["E22"]["k3"]
+    # Invoice IDs are the posting month followed by the two-digit account.
+    ids = dict(invoice_905=("5", "9"), first_invoice=("0", "1"), last_invoice=("15", "13"))
+    out["E23"] = {r: b.invoiced[key] for r, key in ids.items()}
+    out["E23"]["all_invoices"] = sum(b.invoiced.values())
+    november = {"sku_14": "14", "sku_x": "0", "sku_39": "39"}
+    out["E24"] = {r: b.total("contracted", 11, sku=s, region="South") for r, s in november.items()}
+    out["E24"]["all_skus"] = b.total("contracted", 11, region="South")
+    return out
+
+
+WORK_OUT = {"pilot": pilot, "evaluation": evaluation}
+
+
 def both_routes(split: str, folder: Path) -> tuple[dict, dict]:
     """One snapshot's answers from the CSV exports, and from the reference SQL in the sandbox."""
     pairs = load(split)
     queries = {f"{p.id} {r}": p.sql(r) for p in pairs.values() for r in p.readings}
     results = sandbox(folder, queries)
     sql = {p.id: {r: number(results[f"{p.id} {r}"]) for r in p.readings} for p in pairs.values()}
-    return work_out(Books(folder)), sql
+    return WORK_OUT[split](Books(folder)), sql
 
 
 def derive(split: str, root: Path = ROOT) -> tuple[dict, list[str]]:

@@ -132,5 +132,411 @@
     "evaluation_b": "479393.46"
    }
   }
+ },
+ "evaluation": {
+  "E01": {
+   "billed": {
+    "evaluation_a": "332.8",
+    "evaluation_b": "347.97"
+   },
+   "effective": {
+    "evaluation_a": "517.92",
+    "evaluation_b": "530.81"
+   },
+   "contracted": {
+    "evaluation_a": "1258.4",
+    "evaluation_b": "1307.88"
+   },
+   "list": {
+    "evaluation_a": "1635.92",
+    "evaluation_b": "1681.56"
+   }
+  },
+  "E02": {
+   "billed": {
+    "evaluation_a": "6270.46",
+    "evaluation_b": "6294.41"
+   },
+   "effective": {
+    "evaluation_a": "6672.54",
+    "evaluation_b": "6669.49"
+   },
+   "contracted": {
+    "evaluation_a": "8610.32",
+    "evaluation_b": "8541.5"
+   },
+   "list": {
+    "evaluation_a": "10261.22",
+    "evaluation_b": "10126.1"
+   }
+  },
+  "E03": {
+   "billed": {
+    "evaluation_a": "67.5",
+    "evaluation_b": "83.7"
+   },
+   "effective": {
+    "evaluation_a": "91.7",
+    "evaluation_b": "114.1"
+   },
+   "contracted": {
+    "evaluation_a": "249",
+    "evaluation_b": "319.3"
+   },
+   "list": {
+    "evaluation_a": "298.8",
+    "evaluation_b": "381.1"
+   }
+  },
+  "E04": {
+   "billed": {
+    "evaluation_a": "1479.14",
+    "evaluation_b": "1480.14"
+   },
+   "effective": {
+    "evaluation_a": "2107.54",
+    "evaluation_b": "2081.86"
+   },
+   "contracted": {
+    "evaluation_a": "5563.74",
+    "evaluation_b": "5541.75"
+   },
+   "list": {
+    "evaluation_a": "6847.68",
+    "evaluation_b": "6773.25"
+   }
+  },
+  "E05": {
+   "billed": {
+    "evaluation_a": "1705.38",
+    "evaluation_b": "1783.58"
+   },
+   "effective": {
+    "evaluation_a": "1805.02",
+    "evaluation_b": "1889.46"
+   },
+   "contracted": {
+    "evaluation_a": "2203.58",
+    "evaluation_b": "2339.45"
+   },
+   "list": {
+    "evaluation_a": "2625.14",
+    "evaluation_b": "2776.55"
+   }
+  },
+  "E06": {
+   "billed": {
+    "evaluation_a": "1786.7",
+    "evaluation_b": "1937.33"
+   },
+   "effective": {
+    "evaluation_a": "1908.02",
+    "evaluation_b": "2049.49"
+   },
+   "contracted": {
+    "evaluation_a": "2696.6",
+    "evaluation_b": "2806.57"
+   },
+   "list": {
+    "evaluation_a": "3162.86",
+    "evaluation_b": "3273.19"
+   }
+  },
+  "E07": {
+   "february_to_march": {
+    "evaluation_a": "11921",
+    "evaluation_b": "11798"
+   },
+   "january_to_december": {
+    "evaluation_a": "-1482",
+    "evaluation_b": "2381"
+   },
+   "november_to_december": {
+    "evaluation_a": "1696",
+    "evaluation_b": "4726"
+   }
+  },
+  "E08": {
+   "october_to_november": {
+    "evaluation_a": "-1223.5",
+    "evaluation_b": "-1273.02"
+   },
+   "january_to_december": {
+    "evaluation_a": "3979.81",
+    "evaluation_b": "3437"
+   },
+   "november_to_december": {
+    "evaluation_a": "735.95",
+    "evaluation_b": "1969.83"
+   }
+  },
+  "E09": {
+   "march_to_april": {
+    "evaluation_a": "-473.48",
+    "evaluation_b": "-912.04"
+   },
+   "january_to_december": {
+    "evaluation_a": "632.19",
+    "evaluation_b": "945.46"
+   },
+   "november_to_december": {
+    "evaluation_a": "234.94",
+    "evaluation_b": "734.81"
+   }
+  },
+  "E10": {
+   "february": {
+    "evaluation_a": "7330.47",
+    "evaluation_b": "7238.72"
+   },
+   "january": {
+    "evaluation_a": "8193.4",
+    "evaluation_b": "8228.04"
+   },
+   "december": {
+    "evaluation_a": "8854.24",
+    "evaluation_b": "9140.66"
+   },
+   "whole_year": {
+    "evaluation_a": "101881.66",
+    "evaluation_b": "102539.96"
+   }
+  },
+  "E11": {
+   "third_quarter": {
+    "evaluation_a": "36790",
+    "evaluation_b": "35198"
+   },
+   "first_quarter": {
+    "evaluation_a": "28955",
+    "evaluation_b": "29735"
+   },
+   "fourth_quarter": {
+    "evaluation_a": "31485",
+    "evaluation_b": "32321"
+   },
+   "whole_year": {
+    "evaluation_a": "133288",
+    "evaluation_b": "134120"
+   }
+  },
+  "E12": {
+   "august_14": {
+    "evaluation_a": "2166",
+    "evaluation_b": "2264"
+   },
+   "january_1": {
+    "evaluation_a": "3083",
+    "evaluation_b": "2588"
+   },
+   "december_31": {
+    "evaluation_a": "2719",
+    "evaluation_b": "2836"
+   },
+   "whole_year": {
+    "evaluation_a": "894879",
+    "evaluation_b": "896058"
+   }
+  },
+  "E13": {
+   "per_gb": {
+    "evaluation_a": "0.472003273",
+    "evaluation_b": "0.479861113"
+   },
+   "per_day": {
+    "evaluation_a": "1288.191333333",
+    "evaluation_b": "1340.556"
+   },
+   "per_resource": {
+    "evaluation_a": "402.559791667",
+    "evaluation_b": "418.92375"
+   },
+   "per_charge": {
+    "evaluation_a": "17.891546296",
+    "evaluation_b": "18.618833333"
+   }
+  },
+  "E14": {
+   "per_transaction": {
+    "evaluation_a": "0.533938505",
+    "evaluation_b": "0.62082157"
+   },
+   "per_day": {
+    "evaluation_a": "217.347419355",
+    "evaluation_b": "236.933548387"
+   },
+   "per_day_with_usage": {
+    "evaluation_a": "280.740416667",
+    "evaluation_b": "306.039166667"
+   },
+   "per_resource": {
+    "evaluation_a": "354.619473684",
+    "evaluation_b": "386.575789474"
+   },
+   "per_charge": {
+    "evaluation_a": "14.775811404",
+    "evaluation_b": "16.107324561"
+   }
+  },
+  "E15": {
+   "of_all_east_usage": {
+    "evaluation_a": "0.014685793",
+    "evaluation_b": "0.014092097"
+   },
+   "of_all_sku_x_usage": {
+    "evaluation_a": "0.23193724",
+    "evaluation_b": "0.222812766"
+   },
+   "of_all_usage": {
+    "evaluation_a": "0.003585293",
+    "evaluation_b": "0.003460016"
+   }
+  },
+  "E16": {
+   "of_all_project_8_usage": {
+    "evaluation_a": "0.328538947",
+    "evaluation_b": "0.335757694"
+   },
+   "of_all_compute_usage": {
+    "evaluation_a": "0.011225475",
+    "evaluation_b": "0.011764573"
+   },
+   "of_all_usage": {
+    "evaluation_a": "0.004485729",
+    "evaluation_b": "0.004720163"
+   }
+  },
+  "E17": {
+   "than_the_average_project": {
+    "evaluation_a": "2860.9375",
+    "evaluation_b": "1253.9375"
+   },
+   "than_its_average_month": {
+    "evaluation_a": "3076.583333333",
+    "evaluation_b": "1457.916666667"
+   }
+  },
+  "E18": {
+   "than_in_may": {
+    "evaluation_a": "4322.44",
+    "evaluation_b": "5976.21"
+   },
+   "than_in_july": {
+    "evaluation_a": "-918.24",
+    "evaluation_b": "850.32"
+   },
+   "than_in_west": {
+    "evaluation_a": "3467.61",
+    "evaluation_b": "5338.84"
+   },
+   "than_at_contracted_price": {
+    "evaluation_a": "6920.52",
+    "evaluation_b": "7107.84"
+   }
+  },
+  "E19": {
+   "project_41": {
+    "evaluation_a": "12127",
+    "evaluation_b": "11339"
+   },
+   "atlas": {
+    "evaluation_a": "5633",
+    "evaluation_b": "6473"
+   },
+   "project_1": {
+    "evaluation_a": "9690",
+    "evaluation_b": "10530"
+   },
+   "all_projects": {
+    "evaluation_a": "744072",
+    "evaluation_b": "745176"
+   }
+  },
+  "E20": {
+   "north": {
+    "evaluation_a": "0.47",
+    "evaluation_b": "0.48"
+   },
+   "east": {
+    "evaluation_a": "0.41",
+    "evaluation_b": "0.42"
+   },
+   "west": {
+    "evaluation_a": "0.44",
+    "evaluation_b": "0.45"
+   },
+   "south": {
+    "evaluation_a": "0.5",
+    "evaluation_b": "0.51"
+   }
+  },
+  "E21": {
+   "r253": {
+    "evaluation_a": "878",
+    "evaluation_b": "896"
+   },
+   "r0": {
+    "evaluation_a": "800",
+    "evaluation_b": "819"
+   },
+   "r3": {
+    "evaluation_a": "1046",
+    "evaluation_b": "1014"
+   },
+   "all_compute": {
+    "evaluation_a": "421354",
+    "evaluation_b": "418346"
+   }
+  },
+  "E22": {
+   "k2": {
+    "evaluation_a": "6777",
+    "evaluation_b": "6545"
+   },
+   "k3": {
+    "evaluation_a": "3308",
+    "evaluation_b": "3188"
+   },
+   "both": {
+    "evaluation_a": "10085",
+    "evaluation_b": "9733"
+   }
+  },
+  "E23": {
+   "invoice_905": {
+    "evaluation_a": "30961.33",
+    "evaluation_b": "30271.36"
+   },
+   "first_invoice": {
+    "evaluation_a": "71669.58",
+    "evaluation_b": "73383.8"
+   },
+   "last_invoice": {
+    "evaluation_a": "-20",
+    "evaluation_b": "-40"
+   },
+   "all_invoices": {
+    "evaluation_a": "5522342.16",
+    "evaluation_b": "5657022.38"
+   }
+  },
+  "E24": {
+   "sku_14": {
+    "evaluation_a": "2992.44",
+    "evaluation_b": "3232.8"
+   },
+   "sku_x": {
+    "evaluation_a": "2061",
+    "evaluation_b": "2174.34"
+   },
+   "sku_39": {
+    "evaluation_a": "4154.49",
+    "evaluation_b": "4956.7"
+   },
+   "all_skus": {
+    "evaluation_a": "138583.85",
+    "evaluation_b": "141401.97"
+   }
+  }
  }
 }

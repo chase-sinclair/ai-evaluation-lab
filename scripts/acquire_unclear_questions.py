@@ -1,17 +1,18 @@
-"""One-shot unclear-questions acquisition over both providers. Grading is separate and offline.
+"""One-shot unclear-questions acquisition over three providers. Grading is separate and offline.
 
 Sends the frozen requests of one scope once, in order. A review body is built from the sealed
 answer it reviews by frozen code. Before each request, the accounted spend plus that request's
 worst-case cost must stay within the approved cap.
 
-Credentials come only from the caller's environment (OPENAI_API_KEY and ANTHROPIC_API_KEY).
-Nothing here reads, stores or logs them.
+Credentials come only from the caller's environment: OPENAI_API_KEY and ANTHROPIC_API_KEY, or
+GEMINI_API_KEY for the outside check. Nothing here stores or logs them.
 """
 
 import argparse
 import gzip
 import hashlib
 import json
+import os
 import subprocess
 from collections import Counter
 from contextlib import ExitStack
@@ -29,16 +30,24 @@ from experiments.finops_sql.v3.proposal import OUTPUT
 from experiments.model_context import accounting as gpt_accounting
 from experiments.unclear_questions import prompts
 from experiments.unclear_questions.pairs import load
-from experiments.unclear_questions.prompts import MODELS, is_claude
+from experiments.unclear_questions.prompts import family
 from experiments.unclear_questions.proposal import REPO, SCOPES, bound, build, frozen_dir, name
+from experiments.workflow_decomposition import gold_check as google
 from scripts import acquire_claude_context as claude_run
 from scripts import acquire_workflow_decomposition as gpt_run
-from scripts.acquire_recovery import WireGuard, require
+from scripts.acquire_gold_check import headers as google_headers
+from scripts.acquire_recovery import require
 from scripts.acquire_workflow_decomposition import exhausted, output_text, save
 
 # Filled when a scope is frozen: proposal digest, manifest file SHA-256, bodies digest.
 # A scope that is not listed cannot be sent.
-APPROVALS: dict[str, tuple[str, str, str]] = {}
+APPROVALS: dict[str, tuple[str, str, str]] = {
+    "outside": (
+        "0128b2e7bb366645c2a5025c45016bbee959a47d0116787fcbc75502e5ca5c90",
+        "33ab333f53e0b2ed0c324a0390f9f60572e8c37c3db21607e2e6100de34c69f4",
+        "37070eb9ad03e67c3a863b70320bdc8a9a099afce4597e52513f5810203f9735",
+    ),
+}
 # Proposals already sent once: the same digests, then the revision they were sent from. Their
 # sealed ledgers replay only at that revision, since later edits change the sources.
 RETIRED: dict[str, tuple[str, str, str, str]] = {
@@ -49,12 +58,13 @@ RETIRED: dict[str, tuple[str, str, str, str]] = {
         "5bd6f8eb9d755a7417583e59bb26c957e0d9a7aa",
     ),
 }
-# Last accepted Lab checkpoint: the approved design. Only the files below may differ at the
+# Last accepted Lab checkpoint: the recorded pilot. Only the files below may differ at the
 # reviewed revision.
-BASE = "8a9faa7"
+BASE = "6b275d6"
 EXTENSIONS = {
     "docs/PROGRESS.md",
     "docs/verification.md",
+    "docs/experiment10_pilot_results.md",
     "docs/experiment10_unclear_questions_design.md",
     "experiments/unclear_questions/__init__.py",
     "experiments/unclear_questions/__main__.py",
@@ -65,14 +75,39 @@ EXTENSIONS = {
     "experiments/unclear_questions/keys.json",
     "experiments/unclear_questions/keys.py",
     "experiments/unclear_questions/prompts.py",
+    "experiments/unclear_questions/outside.py",
     "experiments/unclear_questions/proposal.py",
     "experiments/unclear_questions/analysis.py",
-    "experiments/unclear_questions/proposals/pilot-r1/manifest.json",
-    "experiments/unclear_questions/proposals/pilot-r1/bodies.json.gz",
+    "experiments/unclear_questions/proposals/outside-r1/manifest.json",
+    "experiments/unclear_questions/proposals/outside-r1/bodies.json.gz",
     "scripts/acquire_unclear_questions.py",
     "tests/test_unclear_questions.py",
 }
 OPENAI_URL = "https://api.openai.com/v1"
+URLS = {
+    "openai": OPENAI_URL + "/responses",
+    "anthropic": claude_run.URL,
+    "google": google.URL,
+}
+TESTED = "luna 0.10/0.01/0.125/0.50 haiku 0.10/0.01/0.125/0.50 sol 2.00/0.10/2.50/10.00"
+RATES = {"pilot": TESTED, "outside": "neon 3.00/15.00", "evaluation": TESTED}
+
+
+class WireGuard:
+    """Only the pending body may leave, once, and only to its own provider's endpoint."""
+
+    def __init__(self):
+        self.pending = None
+
+    def check(self, request):
+        payload, self.pending = self.pending, None
+        require(
+            payload is not None
+            and request.method == "POST"
+            and str(request.url) == URLS[family(payload["model"])],
+            "unapproved HTTP",
+        )
+        require(json.loads(request.content) == payload, "wire body mismatch")
 
 
 def preflight(scope: str, auth: str):
@@ -140,12 +175,27 @@ def payload_for(row: dict, frozen: dict, pairs: dict, texts: dict):
 
 
 def cost_of(raw: dict, model: str, limit: int) -> Decimal:
-    return (claude_accounting if is_claude(model) else gpt_accounting).charge(raw, model, limit)
+    if family(model) == "openai":
+        return gpt_accounting.charge(raw, model, limit)
+    if family(model) == "anthropic":
+        return claude_accounting.charge(raw, model, limit)
+    served = str(raw.get("model", "")).removeprefix("models/")
+    require(served == model or served.startswith(model + "-"), "served model")
+    require(raw.get("service_tier") == "standard", "service tier")
+    cost, billed_in, billed_out = google.charge(raw)
+    require(billed_in <= limit and billed_out <= google.OUTPUT, "token accounting")
+    return cost
 
 
 def ending(raw: dict, payload: dict) -> tuple[str, str]:
     """How an accounted receipt ended, and its text. Raises when the run must stop."""
-    if not is_claude(payload["model"]):
+    provider = family(payload["model"])
+    if provider == "google":
+        if raw.get("status") == "incomplete":
+            return "output_exhaustion", ""
+        require(raw.get("status") == "completed" and not raw.get("errors"), "failed interaction")
+        return "completed", google.output_text(raw)
+    if provider == "openai":
         if exhausted(raw, payload):
             return "output_exhaustion", ""
         require(
@@ -167,7 +217,11 @@ def ending(raw: dict, payload: dict) -> tuple[str, str]:
 
 
 def receipt_id(raw: dict, model: str, seen: set) -> str:
-    rid, prefix = raw.get("id"), "msg_" if is_claude(model) else "resp_"
+    """A well-formed ID not seen before in this run. Google issues none when store is false."""
+    prefix = {"openai": "resp_", "anthropic": "msg_", "google": ""}[family(model)]
+    rid = raw.get("id")
+    if rid is None and not prefix:
+        rid = digest(raw)
     require(
         isinstance(rid, str)
         and rid.startswith(prefix)
@@ -180,19 +234,76 @@ def receipt_id(raw: dict, model: str, seen: set) -> str:
     return rid
 
 
-def check_access():
-    """Both keys must work and every model must be served before anything is written or sent."""
-    with (
-        openai.OpenAI(max_retries=0, base_url=OPENAI_URL, timeout=30) as gpt,
-        anthropic.Anthropic(max_retries=0, base_url=claude_run.BASE_URL, timeout=30) as claude,
-    ):
-        for model in MODELS.values():
-            client = claude if is_claude(model) else gpt
-            require(client.models.retrieve(model).id == model, "model access")
+def google_key() -> str:
+    key = os.environ.get("GEMINI_API_KEY")
+    require(bool(key), "GEMINI_API_KEY")
+    return key
+
+
+def request_id(reply) -> str | None:
+    return reply.headers.get("x-request-id") or reply.headers.get("request-id")
+
+
+def check_access(models: list[str]):
+    """Every key must work and every model must be served before anything is written or sent."""
+    for model in models:
+        if family(model) == "google":
+            with httpx.Client(timeout=30, trust_env=False, follow_redirects=False) as lookup:
+                reply = lookup.get(google.MODEL_URL, headers=google_headers(google_key()))
+            served = reply.status_code == 200 and reply.json().get("name") == f"models/{model}"
+        else:
+            library, url = {
+                "openai": (openai.OpenAI, OPENAI_URL),
+                "anthropic": (anthropic.Anthropic, claude_run.BASE_URL),
+            }[family(model)]
+            with library(max_retries=0, base_url=url, timeout=30) as client:
+                served = client.models.retrieve(model).id == model
+        require(served, "model access")
+
+
+def open_endpoints(stack: ExitStack, families: set, mock: dict | None, hook) -> dict:
+    """One send function per provider the plan uses. Each returns the plain HTTP reply."""
+    options = dict(follow_redirects=False, trust_env=False, event_hooks={"request": [hook]})
+    key, transports, send = "mock" if mock else None, mock or {}, {}
+    if "openai" in families:
+        http = stack.enter_context(httpx.Client(transport=transports.get("openai"), **options))
+        gpt = stack.enter_context(
+            openai.OpenAI(
+                api_key=key,
+                base_url=OPENAI_URL,
+                http_client=http,
+                max_retries=0,
+                timeout=gpt_run.timeout(),
+            )
+        )
+        send["openai"] = lambda body: gpt.responses.with_raw_response.create(**body).http_response
+    if "anthropic" in families:
+        http2 = stack.enter_context(httpx2.Client(transport=transports.get("anthropic"), **options))
+        claude = stack.enter_context(
+            anthropic.Anthropic(
+                api_key=key,
+                base_url=claude_run.BASE_URL,
+                http_client=http2,
+                max_retries=0,
+                timeout=claude_run.timeout(),
+            )
+        )
+        send["anthropic"] = lambda body: (
+            claude.messages.with_raw_response.create(**body).http_response
+        )
+    if "google" in families:
+        plain = stack.enter_context(
+            httpx.Client(transport=transports.get("google"), timeout=gpt_run.timeout(), **options)
+        )
+        secret = google_headers(key or google_key())
+        send["google"] = lambda body: plain.post(
+            google.URL, json=body, headers=secret
+        ).raise_for_status()
+    return send
 
 
 def acquire(scope, auth, reviewed, allowance, *, mock=None, dest=None):
-    """`mock` is a pair of test transports, for OpenAI and then Anthropic."""
+    """`mock` maps each provider the plan uses to a test transport."""
     plan, bodies = preflight(scope, auth)
     run = REPO / "results" / name(scope)
     dest = dest or run
@@ -203,70 +314,35 @@ def acquire(scope, auth, reviewed, allowance, *, mock=None, dest=None):
         and not dest.exists(),
         "budget or used destination",
     )
+    models = sorted({b["model"] for b in bodies})
+    families = {family(m) for m in models}
     if mock is None:
         require(dest == run, "fixed live destination")
         checkout(reviewed)
-        check_access()
-        mock = (None, None)
-        key = None
+        check_access(models)
     else:
+        kinds = (httpx.MockTransport, httpx2.MockTransport)
         require(
-            isinstance(mock[0], httpx.MockTransport) and isinstance(mock[1], httpx2.MockTransport),
+            families <= set(mock) and all(isinstance(t, kinds) for t in mock.values()),
             "mock transports required",
         )
-        key = "mock"
-    pairs = load(scope)
+    pairs = load(plan["split"])
     dest.mkdir(parents=True, exist_ok=False)
-    guards = {False: WireGuard(), True: claude_run.WireGuard()}
+    guard = WireGuard()
     spent = Decimal(0)
     seen, texts, ends = set(), {}, Counter()
     sent = accounted = 0
     failure = stop = None
 
-    def verify_wire(guard):
-        def hook(request):
-            guard.check(request)
-            with (dest / f"{sent:04}.request-body").open("xb") as wire:
-                wire.write(request.content)
-
-        return hook
+    def verify_wire(request):
+        guard.check(request)
+        with (dest / f"{sent:04}.request-body").open("xb") as wire:
+            wire.write(request.content)
 
     try:
         save(dest / "plan.json", dict(digest=auth, revision=reviewed, allowance=str(allowance)))
         with ExitStack() as stack:
-            options = dict(follow_redirects=False, trust_env=False)
-            http = stack.enter_context(
-                httpx.Client(
-                    transport=mock[0],
-                    event_hooks={"request": [verify_wire(guards[False])]},
-                    **options,
-                )
-            )
-            http2 = stack.enter_context(
-                httpx2.Client(
-                    transport=mock[1],
-                    event_hooks={"request": [verify_wire(guards[True])]},
-                    **options,
-                )
-            )
-            gpt = stack.enter_context(
-                openai.OpenAI(
-                    api_key=key,
-                    base_url=OPENAI_URL,
-                    http_client=http,
-                    max_retries=0,
-                    timeout=gpt_run.timeout(),
-                )
-            )
-            claude = stack.enter_context(
-                anthropic.Anthropic(
-                    api_key=key,
-                    base_url=claude_run.BASE_URL,
-                    http_client=http2,
-                    max_retries=0,
-                    timeout=claude_run.timeout(),
-                )
-            )
+            send = open_endpoints(stack, families, mock, verify_wire)
             for row, frozen in zip(plan["requests"], bodies, strict=True):
                 payload, reason = payload_for(row, frozen, pairs, texts)
                 if payload is None:
@@ -281,22 +357,20 @@ def acquire(scope, auth, reviewed, allowance, *, mock=None, dest=None):
                 prefix = f"{sent:04}"
                 body_sha = digest(payload)
                 save(dest / (prefix + ".request"), dict(body=payload, hash=body_sha, id=row["id"]))
-                family = is_claude(payload["model"])
-                guards[family].pending = {"body": payload, "body_sha256": body_sha}
-                endpoint = claude.messages if family else gpt.responses
+                guard.pending = payload
                 start = perf_counter()
-                reply = endpoint.with_raw_response.create(**payload)
+                reply = send[family(payload["model"])](payload)
                 latency = perf_counter() - start
                 with (dest / (prefix + ".response-body")).open("xb") as original:
-                    original.write(reply.http_response.content)
-                raw = reply.http_response.json()
+                    original.write(reply.content)
+                raw = reply.json()
                 save(
                     dest / (prefix + ".response"),
                     dict(
                         raw=raw,
                         latency=latency,
                         body_hash=body_sha,
-                        request_id=reply.headers.get("request-id" if family else "x-request-id"),
+                        request_id=request_id(reply),
                     ),
                 )
                 seen.add(receipt_id(raw, payload["model"], seen))
@@ -316,12 +390,16 @@ def acquire(scope, auth, reviewed, allowance, *, mock=None, dest=None):
             require(ends.total() == len(bodies), "final reconciliation")
     except BaseException as exc:
         failure = str(exc) if isinstance(exc, ValueError) else type(exc).__name__
-        if isinstance(exc, (openai.APIStatusError, anthropic.APIStatusError)):
+        if (refused := getattr(exc, "response", None)) is not None:
             with (dest / f"{sent:04}.response-body").open("xb") as original:
-                original.write(exc.response.content)
+                original.write(refused.content)
             save(
                 dest / "provider-error.json",
-                dict(status=exc.status_code, body=exc.body, request_id=exc.request_id),
+                dict(
+                    status=refused.status_code,
+                    body=refused.text[:4000],
+                    request_id=request_id(refused),
+                ),
             )
         raise
     finally:
@@ -354,8 +432,9 @@ if __name__ == "__main__":
     parser.add_argument(
         "--confirm-current-standard-rates",
         required=True,
-        choices=["luna 0.10/0.01/0.125/0.50 haiku 0.10/0.01/0.125/0.50 sol 2.00/0.10/2.50/10.00"],
+        choices=sorted(set(RATES.values())),
     )
     parser.add_argument("--confirm-credit-and-project-limits", action="store_true", required=True)
     args = parser.parse_args()
+    require(args.confirm_current_standard_rates == RATES[args.scope], "rates for this scope")
     acquire(args.scope, args.approval, args.reviewed_revision, args.cap_usd)

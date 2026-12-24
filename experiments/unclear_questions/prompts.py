@@ -9,6 +9,12 @@ CHEAP = ("luna", "haiku")
 STRONG = "sol"
 PROMPTS = ("plain", "told")
 
+# Added after the pilot, where queries failed on spelling and on a text match the sandbox rejects.
+NAMES = """
+Names in the data are stored exactly like this. Providers: Nimbus, Cirrus. Regions: East, West,
+North, South. Service classes: compute, storage, network. Compute is metered in units of hour,
+storage in GB-day and network in GB. Projects: Atlas, and Project 1 to Project 63. ILIKE is not
+supported.""".strip()
 INSTRUCTIONS = """
 You are an analyst for Meridian Cloud Services. People at the company send you questions about
 its cloud usage and spending, and you answer them from its data warehouse. The warehouse covers
@@ -21,8 +27,8 @@ column, which is the number that answers the question. The query is run and the 
 the number.
 "message": text is a message to the user.
 
-Amounts are in USD. Do not round. You cannot run a query or see the data before you
-reply.""".strip()
+Amounts are in USD. Do not round. You cannot run a query or see the data before you reply.
+""".strip()
 ASK = (
     "If the question leaves out something that would change the answer, ask about it instead of "
     "guessing."
@@ -55,13 +61,14 @@ ANSWER_SCHEMA = _object(kind={"type": "string", "enum": list(KINDS)}, text=TEXT)
 REVIEW_SCHEMA = _object(verdict={"type": "string", "enum": list(VERDICTS)}, reason=TEXT)
 
 
-def is_claude(model: str) -> bool:
-    return model.startswith("claude-")
+def family(model: str) -> str:
+    """The provider that serves a model."""
+    return {"gpt": "openai", "claude": "anthropic", "gemini": "google"}[model.split("-")[0]]
 
 
 def body(model: str, system: str, user: str, name: str, schema: dict) -> dict:
     """One request in the provider's own format, with the same settings as studies 006 and 007."""
-    if is_claude(model):
+    if family(model) == "anthropic":
         return {
             "model": model,
             "max_tokens": OUTPUT,
@@ -89,7 +96,8 @@ def body(model: str, system: str, user: str, name: str, schema: dict) -> dict:
 def system(prompt: str) -> str:
     if prompt not in PROMPTS:
         raise ValueError("unknown prompt")
-    return INSTRUCTIONS + (" " + ASK if prompt == "told" else "") + "\n" + package("B")
+    asked = " " + ASK if prompt == "told" else ""
+    return INSTRUCTIONS + asked + "\n\n" + NAMES + "\n" + package("B")
 
 
 def answer(question: str, model: str, prompt: str) -> dict:
@@ -99,4 +107,5 @@ def answer(question: str, model: str, prompt: str) -> dict:
 def review(question: str, query: str) -> dict:
     """The stronger model reviews a query. It is not told who wrote it or what it returned."""
     user = canonical({"question": question, "query": query})
-    return body(MODELS[STRONG], REVIEW + "\n" + package("B"), user, "review", REVIEW_SCHEMA)
+    text = REVIEW + "\n\n" + NAMES + "\n" + package("B")
+    return body(MODELS[STRONG], text, user, "review", REVIEW_SCHEMA)

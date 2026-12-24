@@ -1,8 +1,29 @@
 # Progress — December 24, 2026
 
-## Experiment 10 · unclear questions, pilot passed its gate
+## Experiment 10 · evaluation pairs written, outside check waiting for approval
 
-**Status:** pilot sent once on December 24, 2026 from `5bd6f8e` and retired. The evaluation is not built and no further request is authorized. [Pilot results](experiment10_pilot_results.md) · [Design](experiment10_unclear_questions_design.md) · [Protocol](../experiments/unclear_questions/protocol.md)
+**Status:** the 24 evaluation pairs are written and pinned, and the outside check is frozen. No request has been sent under it and none is authorized. [Design](experiment10_unclear_questions_design.md) · [Protocol](../experiments/unclear_questions/protocol.md) · [Pilot results](experiment10_pilot_results.md)
+
+**What changed.** The owner approved the four changes from the pilot: clear questions with one meaning, readings at least 5% apart, no obvious meanings, and stored names in the prompts. "No obvious meaning" is judged by the outside model and the owner, not by the tested models. The design says why.
+
+**Frozen outside check.** `gemini-4-neon` reads each of the 48 questions once. Proposed cap $6.00, about $2.80 expected.
+- Proposal digest `0128b2e7bb366645c2a5025c45016bbee959a47d0116787fcbc75502e5ca5c90`
+- Manifest file `33ab333f53e0b2ed0c324a0390f9f60572e8c37c3db21607e2e6100de34c69f4`
+- Bodies `37070eb9ad03e67c3a863b70320bdc8a9a099afce4597e52513f5810203f9735`
+
+**Files.** `pairs.yaml`, `keys.py`, `keys.json`, `prompts.py`, `outside.py`, `proposal.py`, `analysis.py`, `protocol.md` and `proposals/outside-r1/` in `experiments/unclear_questions/`, `scripts/acquire_unclear_questions.py`, and `tests/test_unclear_questions.py`.
+
+**Known risk.** Google's overview page no longer mentions the API revision header that Experiment 08 used. If it is rejected, the run stops at the first request.
+
+**Next steps.**
+1. The owner reads the pairs (`python -m experiments.unclear_questions show`) and approves the digest, the pushed revision and the cap.
+2. Send the check once, replay it, and list every disagreement for the owner's ruling. Any reworded question is checked again.
+3. Freeze the evaluation (1,152 requests, about $1.60 expected, proposed cap $6.00), get approval, send once and score.
+4. Write up study 04 for the portfolio's Lab page.
+
+## Experiment 10 · pilot passed its gate
+
+**Status:** pilot sent once on December 24, 2026 from `5bd6f8e` and retired. [Pilot results](experiment10_pilot_results.md)
 
 **Question.** When a question leaves out something that changes the answer, does AI ask or guess? Does one sentence telling it to ask fix that? This would be study 04 on the portfolio's Lab page.
 
@@ -10,13 +31,6 @@
 - Plain prompt: 9 guesses on 24 unclear questions, against a bar of 5. No needless questions on 24 clear ones.
 - Told to ask: 0 guesses, and 11 needless questions on 24 clear ones.
 - Weak spots: five guesses chose effective cost, which is close to billed cost here. P6 had an obvious default. Several clear questions left a fair point open. The sandbox rejected `ILIKE` twice.
-
-**Decision needed.** Whether to build the evaluation with the four proposed changes in the pilot results. Changes 2 to 4 go beyond what the protocol lets the pilot change.
-
-**Next steps.**
-1. The owner decides on the evaluation and the changes.
-2. If it goes ahead: write 24 new pairs, run the outside check (about $2.80), then freeze and send one evaluation (about $1.60).
-3. If it stops, report it as a pilot. Experiment 08 could fill the page.
 
 ## Experiment 09 · closed as a pilot-only result
 

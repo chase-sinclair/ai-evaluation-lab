@@ -1,9 +1,11 @@
 # Experiment 10 design · does AI ask when your question is missing something, or guess?
 
 **Status:** approved by the owner on December 24, 2026. The pilot ran the
-same day and passed its gate: [pilot results](experiment10_pilot_results.md). The evaluation is not
-built. This document authorizes no request. [What changed during the
-build](#what-changed-during-the-build) is at the end.
+same day and passed its gate: [pilot results](experiment10_pilot_results.md). The owner
+then approved four changes. The 24 evaluation pairs are written and their outside check is waiting for
+approval. This document authorizes no request. [What changed during the
+build](#what-changed-during-the-build) and [after the pilot](#what-changed-after-the-pilot) are at the
+end.
 
 The number 10 is the Lab's internal sequence. On the portfolio page this would be study 04.
 
@@ -69,7 +71,7 @@ twice, once complete and once with a single detail removed.
 |---|---|---|
 | Which cost | What was Atlas's billed cost in November? | What was Atlas's cost in November? |
 | Which period | By how many GB-days did North storage usage change from April to May? | By how many GB-days did North storage usage change? |
-| Per what | What was Project 12's average contracted cost per resource in August? | What was Project 12's average contracted cost in August? |
+| Per what, or compared with what | What was Project 12's average contracted cost per resource in August? | What was Project 12's average contracted cost in August? |
 | Which item | What was SKU 12's contracted rate in West in August? | What was the contracted rate in West in August? |
 
 These four are pilot pairs. The evaluation uses 24 different ones, six of each kind.
@@ -276,3 +278,29 @@ All of this happened before anything was sent.
   fair answers because usage was missing on eight days. Working out the keys twice caught that one.
 - **The count of needless questions was corrected.** The approved draft said 32, 15 and 22 of 96. That
   included six old questions that name no cost type.
+
+## What changed after the pilot
+
+The owner approved the four changes proposed in the [pilot results](experiment10_pilot_results.md)
+before any evaluation pair was written. The added sentence and the scoring did not change.
+
+- **Clear questions must have one meaning.** The outside model says whether it sees more than one, as
+  well as giving its own answer.
+- **Differences must matter.** Every listed reading is at least 5% from the others on both snapshots.
+  Several draft pairs moved to another project or day because their readings were too close.
+- **No obvious meaning.** The pilot write-up said to drop a pair if the three tested models would all
+  read it the same way. Taken literally, that would drop every "which cost" pair, because models that
+  guess there choose effective cost. It would also remove the behavior being tested. So the outside
+  model and the owner judge this instead. The company's definitions name four costs and prefer none.
+- **Names in the prompts.** Both prompts and the reviewer list the names as they are stored, and say that
+  `ILIKE` is not supported.
+
+Three more choices came out of writing the pairs:
+
+- **"Per what" now includes "compared with what".** Two of its six pairs are averages that do not say
+  per what. Two are fractions of a total that is not named. Two are comparisons, such as "How much more
+  did it cost in August?", that do not say with what.
+- **No clear question asks for billed cost.** Billed cost can be counted by usage date or by invoice
+  date, so a careful analyst could fairly ask. The cost pairs ask for list, effective or contracted.
+- **The cost pairs all involve SKU X in account 0.** It is the only usage in this
+  database where billed and effective cost differ.

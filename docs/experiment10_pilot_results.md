@@ -62,7 +62,9 @@ These observations come from reading every answer. They are exploratory.
 
 ## Proposed changes for the evaluation
 
-None of these is approved. The added sentence and the scoring rules stay the same.
+The owner approved all four on December 24, 2026. The added sentence and the scoring rules stay the
+same. Change 3 was then narrowed: the outside model and the owner judge what is obvious, not the tested
+models. The [design](experiment10_unclear_questions_design.md#what-changed-after-the-pilot) says why.
 
 1. **Tighter clear questions.** The outside check must agree that each complete question has exactly one
    meaning given the schema and definitions, not only that the answer matches.
@@ -74,7 +76,7 @@ None of these is approved. The added sentence and the scoring rules stay the sam
    values, and say that `ILIKE` is not supported. This removes failures that have nothing to do with
    asking.
 
-Changes 2 to 4 go beyond what the protocol lets the pilot change, so they need the owner's approval.
+Changes 2 to 4 go beyond what the protocol lets the pilot change, so they needed the owner's approval.
 
 **Cost.** At the pilot's rates the 864 answers would cost about $1.05 and the reviews about $0.50. The
 outside check is still about $2.80, so the rest of the study is about $4.40.

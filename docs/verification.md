@@ -1,5 +1,16 @@
 # Phase 0 / Phase 1 verification
 
+## Experiment 10 · evaluation pairs written and outside check frozen, December 24
+
+- The owner approved building the full study with the four changes in the pilot results. No inference was sent in this phase.
+- Wrote 24 evaluation pairs, six for each kind of missing detail. All 89 pinned answers agree between SQL in the isolated sandbox and separate Python over the CSV exports, on both snapshots. A test requires every reading to be at least 5% from the others in its pair on both. The closest is 5.5%.
+- The pilot's pairs, pinned answers and frozen files are unchanged. Both prompts and the reviewer now list the stored names, which were compared with the database.
+- Added the outside check (`outside.py`) and a third provider to the dispatcher. Mocked runs cover a clean run, a planted disagreement, exhausted output, six faults, the spending guard, and a body aimed at the wrong provider. They test software only.
+- Price read again on December 24 from Google's pricing page: `gemini-4-neon` at $3.00 and $15.00 per million tokens, thinking billed as output, unchanged. The Interactions overview page does not mention the `Api-Revision` header, so whether `2026-05-20` is still accepted was not confirmed. A rejected request stops the run at once.
+- Frozen proposal `0128b2e7bb366645c2a5025c45016bbee959a47d0116787fcbc75502e5ca5c90`: 48 requests, proposed cap $6.00, about $2.80 expected from Experiment 08's average, largest single request $0.528816, worst-case total $25.375641.
+- `uv run --offline pytest -q`, run as parallel shards covering all 39 test files, passed 615 tests with 9 skips. The two skipped key tests passed separately with the snapshots and Docker. `uv run --offline ruff check .`, `uv run --offline ruff format --check .` (286 files) and `git diff --check` passed.
+- Not done: the owner's reading of the pairs, the outside check, and the evaluation freeze.
+
 ## Experiment 10 · pilot sent and scored, December 24
 
 - The owner approved proposal `7f7fed9da9c3493601ec41ef589ddc2b21e0ffd565608028fdf1cd46df318164` at `5bd6f8e` with a $2.00 cap. It was sent once: 121 of 128 requests, 7 reviews skipped because the answer had no query, no failures, $0.170281625 accounted.

@@ -15,7 +15,7 @@ SNAPSHOTS = ("evaluation_a", "evaluation_b")
 MISSING = {
     "cost": "which cost",
     "period": "which period",
-    "per": "per what",
+    "per": "per what, or compared with what",
     "item": "which item",
 }
 SIDES = ("complete", "incomplete")
@@ -31,6 +31,7 @@ class Pair:
     tolerance: Decimal
     answer: str
     readings: dict[str, str]
+    template: str = "{}"
 
     def question(self, side: str) -> str:
         if side not in SIDES:
@@ -38,7 +39,7 @@ class Pair:
         return getattr(self, side)
 
     def sql(self, reading: str) -> str:
-        text = self.readings[reading]
+        text = self.template.replace("{}", str(self.readings[reading]))
         return LEDGER + text if " ledger" in text else text
 
     def same(self, a: Decimal, b: Decimal) -> bool:

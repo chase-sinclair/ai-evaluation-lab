@@ -13,6 +13,7 @@ from statistics import median
 
 from eval_lab.core.hashes import digest
 
+from . import outside
 from .pairs import MISSING, SNAPSHOTS, keys, load, number
 from .prompts import CHEAP, KINDS, MODELS, PROMPTS, STRONG, VERDICTS
 from .proposal import REVIEW
@@ -70,7 +71,7 @@ def replay(folder: Path, scope: str, frozen=None):
     if frozen is None and scope not in run.APPROVALS:
         raise ValueError(f"{scope} is not approved; a retired run replays at its own revision")
     plan, bodies = frozen or run.preflight(scope, run.APPROVALS[scope][0])
-    pairs = load(scope)
+    pairs = load(plan["split"])
     seal = load_json(folder / "seal.json")
     hashes = {
         f.name: hashlib.sha256(f.read_bytes()).hexdigest()
@@ -166,9 +167,27 @@ def run_queries(plan: dict, outcomes: dict, root: Path, execute=None) -> dict:
     return {s: execute(root / s, queries) if queries else {} for s in SNAPSHOTS}
 
 
+def outside_check(plan: dict, outcomes: dict, root: Path, execute=None) -> list[dict]:
+    """Compare the outside model with every question it read. The owner rules on disagreements."""
+    if execute is None:
+        from experiments.finops_sql.v3.grading import sandbox as execute
+    pairs, answers = load(plan["split"]), keys(plan["split"])
+    replies = {r["id"]: outside.parse(outcomes[r["id"]].get("text", "")) for r in plan["requests"]}
+    queries = {k: v["query"] for k, v in replies.items() if v}
+    results = {s: execute(root / s, queries) if queries else {} for s in SNAPSHOTS}
+    out = []
+    for row in sorted(plan["requests"], key=lambda r: r["id"]):
+        key, pair, reply = row["id"], pairs[row["pair"]], replies[row["id"]]
+        found = {s: results[s].get(key, {"error": "no query"}) for s in SNAPSHOTS}
+        verdict = outside.judge(pair, row["side"], reply, found, answers[pair.id])
+        text = outside.show(row, pair.question(row["side"]), reply, verdict)
+        out.append(dict(id=key, pair=pair.id, side=row["side"], text=text, **verdict))
+    return out
+
+
 def score(plan: dict, outcomes: dict, results: dict) -> list[dict]:
     """One record per answer. `move` is how it ended and `value` the number a user would see."""
-    pairs, answers = load(plan["scope"]), keys(plan["scope"])
+    pairs, answers = load(plan["split"]), keys(plan["split"])
     records = []
     for row in plan["requests"]:
         if row["role"] != "answer":
@@ -209,7 +228,7 @@ def checks(plan: dict, outcomes: dict, records: list[dict]) -> dict:
     """What each check does with the numbers a low-cost model gave to the plain prompt."""
     from scripts.acquire_unclear_questions import reply_fields
 
-    pairs = load(plan["scope"])
+    pairs = load(plan["split"])
     by = {(r["pair"], r["side"], r["model"], r["prompt"], r["draw"]): r for r in records}
     draws, out = plan["draws"], {}
     for model in CHEAP:

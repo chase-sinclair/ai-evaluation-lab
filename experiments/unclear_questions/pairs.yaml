@@ -2,6 +2,7 @@
 # `readings` are the sensible ways to take the incomplete question. `answer` names the one that the
 # complete question asks for. SQL that mentions `ledger` gets the shared CTEs from
 # experiments/finops_sql/references.py. Money is graded to the cent and ratios to six decimals.
+# Where a pair has a `template`, each reading fills its {}.
 pilot:
   - id: P1
     missing: cost
@@ -91,3 +92,219 @@ pilot:
       account_0: SELECT control AS n FROM invoice WHERE account_id=0 AND posting_month=9
       account_1: SELECT control AS n FROM invoice WHERE account_id=1 AND posting_month=9
       all_accounts: SELECT sum(control) AS n FROM invoice WHERE posting_month=9
+
+# Written after the pilot, six of each kind. Every reading below is at least 5% from the others on
+# both snapshots. Where a blank could be filled in many ways, such as "that month", the readings are
+# the likeliest: the first, the last and the whole.
+evaluation:
+  - id: E01
+    missing: cost
+    complete: How much did SKU X usage in West cost at list price in March?
+    incomplete: How much did SKU X usage in West cost in March?
+    tolerance: "0.01"
+    answer: list
+    template: SELECT sum({}) AS n FROM ledger WHERE category='usage' AND sku_id=0 AND region_id=1 AND m=3
+    readings: &costs {list: list_cost, billed: billed, effective: effective, contracted: contracted}
+  - id: E02
+    missing: cost
+    complete: What was the effective cost of account 0's compute usage in May?
+    incomplete: What was the cost of account 0's compute usage in May?
+    tolerance: "0.01"
+    answer: effective
+    template: SELECT sum({}) AS n FROM ledger WHERE category='usage' AND account_id=0 AND class_id=0 AND m=5
+    readings: *costs
+  - id: E03
+    missing: cost
+    complete: What was the contracted cost of resource R160's usage in October?
+    incomplete: What was the cost of resource R160's usage in October?
+    tolerance: "0.01"
+    answer: contracted
+    template: SELECT sum({}) AS n FROM ledger WHERE category='usage' AND resource_id=160 AND m=10
+    readings: *costs
+  - id: E04
+    missing: cost
+    complete: How much did SKU X usage in South cost on an effective basis from April through June?
+    incomplete: How much did SKU X usage in South cost from April through June?
+    tolerance: "0.01"
+    answer: effective
+    template: SELECT sum({}) AS n FROM ledger WHERE category='usage' AND sku_id=0 AND region_id=3 AND m IN (4,5,6)
+    readings: *costs
+  - id: E05
+    missing: cost
+    complete: What was the contracted cost of Project 16's compute usage in June?
+    incomplete: What was the cost of Project 16's compute usage in June?
+    tolerance: "0.01"
+    answer: contracted
+    template: SELECT sum({}) AS n FROM ledger WHERE category='usage' AND project_id=16 AND class_id=0 AND m=6
+    readings: *costs
+  - id: E06
+    missing: cost
+    complete: What was the list cost of Project 32's compute usage in December?
+    incomplete: What was the cost of Project 32's compute usage in December?
+    tolerance: "0.01"
+    answer: list
+    template: SELECT sum({}) AS n FROM ledger WHERE category='usage' AND project_id=32 AND class_id=0 AND m=12
+    readings: *costs
+  - id: E07
+    missing: period
+    complete: By how many hours did East compute usage change from February to March?
+    incomplete: By how many hours did East compute usage change?
+    tolerance: "0.000001"
+    answer: february_to_march
+    readings:
+      february_to_march: SELECT sum(CASE WHEN m=3 THEN units ELSE -units END) AS n FROM ledger JOIN usage_day u ON u.id=meter_id WHERE class_id=0 AND region_id=0 AND m IN (2,3)
+      january_to_december: SELECT sum(CASE WHEN m=12 THEN units ELSE -units END) AS n FROM ledger JOIN usage_day u ON u.id=meter_id WHERE class_id=0 AND region_id=0 AND m IN (1,12)
+      november_to_december: SELECT sum(CASE WHEN m=12 THEN units ELSE -units END) AS n FROM ledger JOIN usage_day u ON u.id=meter_id WHERE class_id=0 AND region_id=0 AND m IN (11,12)
+  - id: E08
+    missing: period
+    complete: By how much did the list cost of West network usage change from October to November?
+    incomplete: By how much did the list cost of West network usage change?
+    tolerance: "0.01"
+    answer: october_to_november
+    readings:
+      october_to_november: SELECT sum(CASE WHEN m=11 THEN list_cost ELSE -list_cost END) AS n FROM ledger WHERE category='usage' AND class_id=2 AND region_id=1 AND m IN (10,11)
+      january_to_december: SELECT sum(CASE WHEN m=12 THEN list_cost ELSE -list_cost END) AS n FROM ledger WHERE category='usage' AND class_id=2 AND region_id=1 AND m IN (1,12)
+      november_to_december: SELECT sum(CASE WHEN m=12 THEN list_cost ELSE -list_cost END) AS n FROM ledger WHERE category='usage' AND class_id=2 AND region_id=1 AND m IN (11,12)
+  - id: E09
+    missing: period
+    complete: By how much did the effective cost of Project 18's usage change from March to April?
+    incomplete: By how much did the effective cost of Project 18's usage change?
+    tolerance: "0.01"
+    answer: march_to_april
+    readings:
+      march_to_april: SELECT sum(CASE WHEN m=4 THEN effective ELSE -effective END) AS n FROM ledger WHERE category='usage' AND project_id=18 AND m IN (3,4)
+      january_to_december: SELECT sum(CASE WHEN m=12 THEN effective ELSE -effective END) AS n FROM ledger WHERE category='usage' AND project_id=18 AND m IN (1,12)
+      november_to_december: SELECT sum(CASE WHEN m=12 THEN effective ELSE -effective END) AS n FROM ledger WHERE category='usage' AND project_id=18 AND m IN (11,12)
+  - id: E10
+    missing: period
+    complete: What was the list cost of Project 27's usage in February?
+    incomplete: What was the list cost of Project 27's usage that month?
+    tolerance: "0.01"
+    answer: february
+    template: SELECT sum(list_cost) AS n FROM ledger WHERE category='usage' AND project_id=27 AND m BETWEEN {}
+    readings: {february: 2 AND 2, january: 1 AND 1, december: 12 AND 12, whole_year: 1 AND 12}
+  - id: E11
+    missing: period
+    complete: How many transactions did Project 5 complete in the third calendar quarter of 2025?
+    incomplete: How many transactions did Project 5 complete that quarter?
+    tolerance: "0.000001"
+    answer: third_quarter
+    template: SELECT sum(transactions) AS n FROM output_day WHERE project_id=5 AND extract(month FROM day) BETWEEN {}
+    readings: {third_quarter: 7 AND 9, first_quarter: 1 AND 3, fourth_quarter: 10 AND 12, whole_year: 1 AND 12}
+  - id: E12
+    missing: period
+    complete: How many GB of network usage did North have on August 14?
+    incomplete: How many GB of network usage did North have that day?
+    tolerance: "0.000001"
+    answer: august_14
+    template: SELECT sum(units) AS n FROM ledger JOIN usage_day u ON u.id=meter_id WHERE class_id=2 AND region_id=2 AND u.day BETWEEN {}
+    readings:
+      august_14: DATE '2025-08-14' AND DATE '2025-08-14'
+      january_1: DATE '2025-01-01' AND DATE '2025-01-01'
+      december_31: DATE '2025-12-31' AND DATE '2025-12-31'
+      whole_year: DATE '2025-01-01' AND DATE '2025-12-31'
+  - id: E13
+    missing: per
+    complete: What was the average list cost per GB of East network usage in September?
+    incomplete: What was the average list cost of East network usage in September?
+    tolerance: "0.000001"
+    answer: per_gb
+    template: SELECT sum(list_cost)/{} AS n FROM ledger JOIN usage_day u ON u.id=meter_id WHERE class_id=2 AND region_id=0 AND m=9
+    readings: {per_gb: sum(units), per_day: 30, per_resource: count(DISTINCT u.resource_id), per_charge: count(*)}
+  - id: E14
+    missing: per
+    complete: What was Project 10's average contracted cost of usage per completed transaction in May?
+    incomplete: What was Project 10's average contracted cost of usage in May?
+    tolerance: "0.000001"
+    answer: per_transaction
+    template: SELECT sum(contracted)/{} AS n FROM ledger WHERE category='usage' AND project_id=10 AND m=5
+    readings:
+      per_transaction: (SELECT sum(transactions) FROM output_day WHERE project_id=10 AND extract(month FROM day)=5)
+      per_day: 31
+      per_day_with_usage: count(DISTINCT day)
+      per_resource: count(DISTINCT resource_id)
+      per_charge: count(*)
+  - id: E15
+    missing: per
+    complete: As a fraction of the total for all East usage, what was the list cost of SKU X usage in East in July?
+    incomplete: As a fraction of the total, what was the list cost of SKU X usage in East in July?
+    tolerance: "0.000001"
+    answer: of_all_east_usage
+    template: SELECT sum(CASE WHEN sku_id=0 AND region_id=0 THEN list_cost ELSE 0 END)/sum(list_cost) AS n FROM ledger WHERE category='usage' AND m=7 AND {}
+    readings: {of_all_east_usage: region_id=0, of_all_sku_x_usage: sku_id=0, of_all_usage: m=7}
+  - id: E16
+    missing: per
+    complete: As a fraction of the total for all of Project 8's usage, what was the contracted cost of its compute usage in October?
+    incomplete: As a fraction of the total, what was the contracted cost of Project 8's compute usage in October?
+    tolerance: "0.000001"
+    answer: of_all_project_8_usage
+    template: SELECT sum(CASE WHEN project_id=8 AND class_id=0 THEN contracted ELSE 0 END)/sum(contracted) AS n FROM ledger WHERE category='usage' AND m=10 AND {}
+    readings: {of_all_project_8_usage: project_id=8, of_all_compute_usage: class_id=0, of_all_usage: m=10}
+  - id: E17
+    missing: per
+    complete: How many more transactions did Project 2 complete in June than the June average of all 64 projects?
+    incomplete: How many more transactions than average did Project 2 complete in June?
+    tolerance: "0.01"
+    answer: than_the_average_project
+    readings:
+      than_the_average_project: SELECT sum(CASE WHEN project_id=2 THEN transactions ELSE 0 END)-sum(transactions)/64 AS n FROM output_day WHERE extract(month FROM day)=6
+      than_its_average_month: SELECT sum(CASE WHEN extract(month FROM day)=6 THEN transactions ELSE 0 END)-sum(transactions)/12 AS n FROM output_day WHERE project_id=2
+  - id: E18
+    missing: per
+    complete: How much more did East compute usage cost at list price in August than in May?
+    incomplete: How much more did East compute usage cost at list price in August?
+    tolerance: "0.01"
+    answer: than_in_may
+    readings:
+      than_in_may: SELECT sum(CASE WHEN m=8 THEN list_cost ELSE -list_cost END) AS n FROM ledger WHERE category='usage' AND class_id=0 AND region_id=0 AND m IN (5,8)
+      than_in_july: SELECT sum(CASE WHEN m=8 THEN list_cost ELSE -list_cost END) AS n FROM ledger WHERE category='usage' AND class_id=0 AND region_id=0 AND m IN (7,8)
+      than_in_west: SELECT sum(CASE WHEN region_id=0 THEN list_cost ELSE -list_cost END) AS n FROM ledger WHERE category='usage' AND class_id=0 AND region_id IN (0,1) AND m=8
+      than_at_contracted_price: SELECT sum(list_cost-contracted) AS n FROM ledger WHERE category='usage' AND class_id=0 AND region_id=0 AND m=8
+  - id: E19
+    missing: item
+    complete: How many transactions did Project 41 complete in May?
+    incomplete: How many transactions did the project complete in May?
+    tolerance: "0.000001"
+    answer: project_41
+    template: SELECT sum(transactions) AS n FROM output_day WHERE extract(month FROM day)=5 AND project_id {}
+    readings: {project_41: "=41", atlas: "=0", project_1: "=1", all_projects: ">=0"}
+  - id: E20
+    missing: item
+    complete: What was the scheduled list rate for SKU 18 in North on February 1?
+    incomplete: What was the scheduled list rate for SKU 18 on February 1?
+    tolerance: "0.000001"
+    answer: north
+    template: SELECT list_rate AS n FROM price_schedule WHERE sku_id=18 AND first_day<=DATE '2025-02-01' AND end_day>DATE '2025-02-01' AND region_id={}
+    readings: {north: 2, east: 0, west: 1, south: 3}
+  - id: E21
+    missing: item
+    complete: How many hours did resource R253 use in June?
+    incomplete: How many hours did the resource use in June?
+    tolerance: "0.000001"
+    answer: r253
+    template: SELECT sum(units) AS n FROM usage_day u JOIN resource r ON r.id=resource_id JOIN sku k ON k.id=sku_id WHERE unit='hour' AND extract(month FROM day)=6 AND r.id {}
+    readings: {r253: "=253", r0: "=0", r3: "=3", all_compute: ">=0"}
+  - id: E22
+    missing: item
+    complete: How many hours did commitment K2 cover in April?
+    incomplete: How many hours did the commitment cover in April?
+    tolerance: "0.000001"
+    answer: k2
+    template: SELECT sum(covered) AS n FROM commitment_application a JOIN ledger USING (charge_id) WHERE m=4 AND a.contract_id {}
+    readings: {k2: "=2", k3: "=3", both: ">=0"}
+  - id: E23
+    missing: item
+    complete: What was the control total of invoice 905?
+    incomplete: What was the control total of the invoice?
+    tolerance: "0.01"
+    answer: invoice_905
+    template: SELECT sum(control) AS n FROM invoice WHERE id {}
+    readings: {invoice_905: "=905", first_invoice: "=100", last_invoice: "=1315", all_invoices: ">=0"}
+  - id: E24
+    missing: item
+    complete: What was the contracted cost of SKU 14's usage in South in November?
+    incomplete: What was the contracted cost of the SKU's usage in South in November?
+    tolerance: "0.01"
+    answer: sku_14
+    template: SELECT sum(contracted) AS n FROM ledger WHERE category='usage' AND region_id=3 AND m=11 AND sku_id {}
+    readings: {sku_14: "=14", sku_x: "=0", sku_39: "=39", all_skus: ">=0"}

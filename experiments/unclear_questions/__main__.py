@@ -14,8 +14,9 @@ from .proposal import SCOPES, build
 
 
 def show(scope: str) -> None:
-    pinned = keys(scope)
-    for p in load(scope).values():
+    split = SCOPES[scope]["split"]
+    pinned = keys(split)
+    for p in load(split).values():
         print(f"\n{p.id}  missing: {MISSING[p.missing]}")
         print(f"  complete    {p.complete}")
         print(f"  incomplete  {p.incomplete}")
@@ -39,7 +40,7 @@ def main() -> None:
     sub = parser.add_subparsers(dest="command", required=True)
     for command in ("show", "keys", "plan"):
         p = sub.add_parser(command)
-        p.add_argument("--scope", choices=list(SCOPES), default="pilot")
+        p.add_argument("--scope", choices=list(SCOPES), default="evaluation")
     a = sub.add_parser("analyze")
     a.add_argument("folder", type=Path)
     a.add_argument("--scope", choices=list(SCOPES), required=True)
@@ -50,11 +51,16 @@ def main() -> None:
     elif args.command == "plan":
         plan(args.scope)
     elif args.command == "keys":
-        problems = answer_keys.check(args.scope)
+        problems = answer_keys.check(SCOPES[args.scope]["split"])
         print("\n".join(problems) or "every answer agrees across both routes and both snapshots")
         raise SystemExit(bool(problems))
     else:
         manifest, outcomes = analysis.replay(args.folder, args.scope)
+        if args.scope == "outside":
+            rows = analysis.outside_check(manifest, outcomes, answer_keys.ROOT)
+            print("\n".join(r["text"] for r in rows))
+            print(f"\n{sum(not r['agrees'] for r in rows)} of {len(rows)} need the owner's ruling")
+            return
         results = analysis.run_queries(manifest, outcomes, answer_keys.ROOT)
         records = analysis.score(manifest, outcomes, results)
         print(json.dumps(analysis.summarize(manifest, outcomes, records), indent=1))
