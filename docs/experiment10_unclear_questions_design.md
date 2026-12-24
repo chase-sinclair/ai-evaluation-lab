@@ -1,7 +1,8 @@
 # Experiment 10 design · does AI ask when your question is missing something, or guess?
 
-**Status:** approved by the owner on December 24, 2026. The pilot is built and frozen, and waits for
-the owner's approval to send. This document authorizes no request. [What changed during the
+**Status:** approved by the owner on December 24, 2026. The pilot ran the
+same day and passed its gate: [pilot results](experiment10_pilot_results.md). The evaluation is not
+built. This document authorizes no request. [What changed during the
 build](#what-changed-during-the-build) is at the end.
 
 The number 10 is the Lab's internal sequence. On the portfolio page this would be study 04.

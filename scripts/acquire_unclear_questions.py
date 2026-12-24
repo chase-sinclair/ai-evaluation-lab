@@ -38,11 +38,15 @@ from scripts.acquire_workflow_decomposition import exhausted, output_text, save
 
 # Filled when a scope is frozen: proposal digest, manifest file SHA-256, bodies digest.
 # A scope that is not listed cannot be sent.
-APPROVALS: dict[str, tuple[str, str, str]] = {
+APPROVALS: dict[str, tuple[str, str, str]] = {}
+# Proposals already sent once: the same digests, then the revision they were sent from. Their
+# sealed ledgers replay only at that revision, since later edits change the sources.
+RETIRED: dict[str, tuple[str, str, str, str]] = {
     "pilot": (
         "7f7fed9da9c3493601ec41ef589ddc2b21e0ffd565608028fdf1cd46df318164",
         "b88a7aeb0d9a91c5d76a8c25bc038d56263fb322602879891aea828b59f917e1",
         "94eaac2f284db4bacb006a6d6dd71824cd34fb3af15ec2a01b1a29ec95580c23",
+        "5bd6f8eb9d755a7417583e59bb26c957e0d9a7aa",
     ),
 }
 # Last accepted Lab checkpoint: the approved design. Only the files below may differ at the

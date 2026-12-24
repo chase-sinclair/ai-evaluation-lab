@@ -1,28 +1,22 @@
 # Progress — December 24, 2026
 
-## Experiment 10 · unclear questions, pilot frozen
+## Experiment 10 · unclear questions, pilot passed its gate
 
-**Status:** design approved December 24, 2026. The pilot is built, tested and frozen. Nothing has been sent. It waits for the owner to read the 8 pairs and approve the digest, revision and cap. [Design](experiment10_unclear_questions_design.md) · [Protocol](../experiments/unclear_questions/protocol.md)
+**Status:** pilot sent once on December 24, 2026 from `5bd6f8e` and retired. The evaluation is not built and no further request is authorized. [Pilot results](experiment10_pilot_results.md) · [Design](experiment10_unclear_questions_design.md) · [Protocol](../experiments/unclear_questions/protocol.md)
 
 **Question.** When a question leaves out something that changes the answer, does AI ask or guess? Does one sentence telling it to ask fix that? This would be study 04 on the portfolio's Lab page.
 
-**Frozen pilot.**
-- Proposal `7f7fed9da9c3493601ec41ef589ddc2b21e0ffd565608028fdf1cd46df318164`, 128 requests: 96 answers and up to 32 reviews.
-- Expected cost about $0.30, proposed cap $2.00. The no-guard worst case is $20.01, so the spending guard enforces the cap.
-- Continue to an evaluation only with at least 5 guesses of 24 on incomplete questions with the plain prompt.
+**Pilot.** 121 requests, $0.170281625 of a $2.00 cap, no errors. Proposal `7f7fed9da9c3493601ec41ef589ddc2b21e0ffd565608028fdf1cd46df318164`, ledger `9c8a20549d86748488b7a3a1a85d93ab57f396f868e1c3a5941443e6d17746f7`.
+- Plain prompt: 9 guesses on 24 unclear questions, against a bar of 5. No needless questions on 24 clear ones.
+- Told to ask: 0 guesses, and 11 needless questions on 24 clear ones.
+- Weak spots: five guesses chose effective cost, which is close to billed cost here. P6 had an obvious default. Several clear questions left a fair point open. The sandbox rejected `ILIKE` twice.
 
-**Key decisions.**
-- The plain prompt never mentions unclear questions. The second prompt adds one sentence.
-- Four kinds of missing detail. "Which savings" was dropped because the definitions already say what savings means.
-- Every key is worked out in SQL and again in Python from the CSV exports, on both snapshots.
-- The dispatcher sends to both providers from one sealed ledger and one spending guard.
-
-**Files.** `experiments/unclear_questions/`, `scripts/acquire_unclear_questions.py`, `tests/test_unclear_questions.py`, the design, this file and `verification.md`.
+**Decision needed.** Whether to build the evaluation with the four proposed changes in the pilot results. Changes 2 to 4 go beyond what the protocol lets the pilot change.
 
 **Next steps.**
-1. The owner reads the pairs (`python -m experiments.unclear_questions show`) and approves the pilot.
-2. Send it once with both API keys, then score it offline. Scoring needs Docker.
-3. If it continues, write the 24 evaluation pairs, then the outside check. If it stops, Experiment 08 could fill the page.
+1. The owner decides on the evaluation and the changes.
+2. If it goes ahead: write 24 new pairs, run the outside check (about $2.80), then freeze and send one evaluation (about $1.60).
+3. If it stops, report it as a pilot. Experiment 08 could fill the page.
 
 ## Experiment 09 · closed as a pilot-only result
 

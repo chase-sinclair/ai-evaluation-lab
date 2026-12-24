@@ -68,7 +68,7 @@ def replay(folder: Path, scope: str, frozen=None):
     from scripts import acquire_unclear_questions as run
 
     if frozen is None and scope not in run.APPROVALS:
-        raise ValueError(f"{scope} is not approved")
+        raise ValueError(f"{scope} is not approved; a retired run replays at its own revision")
     plan, bodies = frozen or run.preflight(scope, run.APPROVALS[scope][0])
     pairs = load(scope)
     seal = load_json(folder / "seal.json")

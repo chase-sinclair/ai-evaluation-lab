@@ -1,5 +1,6 @@
 """Offline tests for the unclear-questions experiment. No request leaves the process."""
 
+import gzip
 import hashlib
 import json
 import os
@@ -20,7 +21,7 @@ from experiments.unclear_questions import analysis, prompts
 from experiments.unclear_questions import keys as answer_keys
 from experiments.unclear_questions.pairs import MISSING, SIDES, SNAPSHOTS, keys, load, number
 from experiments.unclear_questions.prompts import CHEAP, MODELS, PROMPTS, is_claude
-from experiments.unclear_questions.proposal import SCOPES, build
+from experiments.unclear_questions.proposal import SCOPES, build, frozen_dir
 from scripts import acquire_unclear_questions as run
 
 PILOT = build("pilot")
@@ -455,6 +456,14 @@ def test_nothing_can_be_sent_without_the_approved_digest(real_preflight):
     assert set(PROMPTS) == {"plain", "told"} and SIDES == ("complete", "incomplete")
 
 
-def test_the_frozen_pilot_matches_its_sources(real_preflight):
-    plan, bodies = real_preflight("pilot", run.APPROVALS["pilot"][0])
-    assert (plan, bodies) == PILOT
+def test_the_sent_pilot_is_retired_and_its_record_intact(real_preflight, tmp_path):
+    approval, file_sha, bodies_sha, _ = run.RETIRED["pilot"]
+    with pytest.raises(ValueError, match="external approval"):
+        real_preflight("pilot", approval)
+    with pytest.raises(ValueError, match="own revision"):
+        analysis.replay(tmp_path, "pilot")
+    data = (frozen_dir("pilot") / "manifest.json").read_bytes()
+    assert hashlib.sha256(data).hexdigest() == file_sha
+    assert json.loads(data)["proposal_digest"] == approval
+    bodies = json.loads(gzip.decompress((frozen_dir("pilot") / "bodies.json.gz").read_bytes()))
+    assert digest(bodies) == bodies_sha and len(bodies) == 128

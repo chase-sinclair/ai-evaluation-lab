@@ -1,5 +1,14 @@
 # Phase 0 / Phase 1 verification
 
+## Experiment 10 · pilot sent and scored, December 24
+
+- The owner approved proposal `7f7fed9da9c3493601ec41ef589ddc2b21e0ffd565608028fdf1cd46df318164` at `5bd6f8e` with a $2.00 cap. It was sent once: 121 of 128 requests, 7 reviews skipped because the answer had no query, no failures, $0.170281625 accounted.
+- The sealed ledger replayed at `5bd6f8e` with every body rebuilt and every receipt priced again. All queries ran in the isolated sandbox on both snapshots.
+- Gate: 9 guesses of 24, needed 5, decision continue. Every answer and review was read. The weak spots are in `experiment10_pilot_results.md`.
+- The proposal is retired in the dispatcher. No approved scope remains, so nothing can be sent.
+- `uv run --offline pytest -q`, run as parallel shards covering all 39 test files, passed 599 tests with 8 skips. `uv run --offline ruff check .`, `uv run --offline ruff format --check .` (285 files) and `git diff --check` passed.
+- Not done: the evaluation pairs, the outside check and the evaluation.
+
 ## Experiment 10 · pilot built and frozen, December 24
 
 - Built `experiments/unclear_questions/` with 8 pilot pairs, two prompts, a reviewer, replay and scoring, plus a one-shot dispatcher for both providers. No inference was sent and no earlier experiment's files changed.

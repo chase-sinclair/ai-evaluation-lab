@@ -6,6 +6,8 @@ prompt with the same prompt plus one sentence telling the AI to ask. The pre-reg
 [protocol](protocol.md) governs. The [design](../../docs/experiment10_unclear_questions_design.md) has
 the wider rationale.
 
+**The pilot passed its gate.** [Pilot results](../../docs/experiment10_pilot_results.md)
+
 | File | Purpose |
 |---|---|
 | `pairs.yaml` | Every pair, the sensible readings of each incomplete question, and reference SQL |
@@ -41,7 +43,8 @@ uv run --offline pytest tests/test_unclear_questions.py -q
 
 ## Live run (owner only)
 
-A run needs `OPENAI_API_KEY` and `ANTHROPIC_API_KEY` in the owner's environment and a clean checkout
+The pilot was sent once from `5bd6f8e` and is retired, so it cannot be sent again. It replays only from
+that revision. A later run needs `OPENAI_API_KEY` and `ANTHROPIC_API_KEY` in the owner's environment and a clean checkout
 at the reviewed revision:
 
 ```powershell
