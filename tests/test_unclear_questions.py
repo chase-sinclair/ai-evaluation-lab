@@ -470,17 +470,18 @@ def test_nothing_can_be_sent_without_the_approved_digest(real_preflight):
     assert set(PROMPTS) == {"plain", "told"} and SIDES == ("complete", "incomplete")
 
 
-def test_the_sent_pilot_is_retired_and_its_record_intact(real_preflight, tmp_path):
-    approval, file_sha, bodies_sha, _ = run.RETIRED["pilot"]
+@pytest.mark.parametrize(("scope", "size"), [("pilot", 128), ("outside", 48)])
+def test_a_sent_proposal_is_retired_and_its_record_intact(real_preflight, tmp_path, scope, size):
+    approval, file_sha, bodies_sha, _ = run.RETIRED[scope]
     with pytest.raises(ValueError, match="external approval"):
-        real_preflight("pilot", approval)
+        real_preflight(scope, approval)
     with pytest.raises(ValueError, match="own revision"):
-        analysis.replay(tmp_path, "pilot")
-    data = (frozen_dir("pilot") / "manifest.json").read_bytes()
+        analysis.replay(tmp_path, scope)
+    data = (frozen_dir(scope) / "manifest.json").read_bytes()
     assert hashlib.sha256(data).hexdigest() == file_sha
     assert json.loads(data)["proposal_digest"] == approval
-    bodies = json.loads(gzip.decompress((frozen_dir("pilot") / "bodies.json.gz").read_bytes()))
-    assert digest(bodies) == bodies_sha and len(bodies) == 128
+    bodies = json.loads(gzip.decompress((frozen_dir(scope) / "bodies.json.gz").read_bytes()))
+    assert digest(bodies) == bodies_sha and len(bodies) == size
 
 
 def test_the_evaluation_inventory_is_ready_but_not_approved():
@@ -513,13 +514,6 @@ def test_the_outside_model_sees_the_question_and_definitions_only():
         assert not any(r in text for r in p.readings if r.count("_") > 1)
         for by in NEW_KEYS[p.id].values():
             assert not any(str(v) in text for v in by.values() if abs(v) > 1000)
-
-
-def test_the_frozen_outside_check_is_what_would_be_sent(real_preflight):
-    plan, bodies = real_preflight("outside", run.APPROVALS["outside"][0])
-    assert plan == CHECK[0] and bodies == CHECK[1]
-    with pytest.raises(ValueError, match="external approval"):
-        real_preflight("outside", "0" * 64)
 
 
 def judged(side, verdict, a, b=None, pair="E01"):
@@ -665,8 +659,9 @@ def test_outside_faults_stop_the_run_and_still_replay(tmp_path, fault):
         ask_outside(dest, fault)
     seal = read_seal(dest)
     assert seal["requests_attempted"] == 3 and seal["failure"]
-    _, outcomes = rulings(dest)
+    rows, outcomes = rulings(dest)
     assert Counter(o["kind"] for o in outcomes.values())["unsent"] == 45
+    assert sum(r["reason"] == "not sent" for r in rows) >= 45
 
 
 def test_outside_spending_guard(tmp_path):

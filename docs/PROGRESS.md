@@ -1,23 +1,18 @@
 # Progress — December 24, 2026
 
-## Experiment 10 · evaluation pairs written, outside check waiting for approval
+## Experiment 10 · outside check sent, rulings needed
 
-**Status:** the 24 evaluation pairs are written and pinned, and the outside check is frozen. No request has been sent under it and none is authorized. [Design](experiment10_unclear_questions_design.md) · [Protocol](../experiments/unclear_questions/protocol.md) · [Pilot results](experiment10_pilot_results.md)
+**Status:** the outside check was sent once on December 24, 2026 from `1739c1c` and retired. It read 44 of 48 questions before the spending guard stopped it. No further request is authorized. [Results](experiment10_outside_check_results.md) · [Design](experiment10_unclear_questions_design.md) · [Protocol](../experiments/unclear_questions/protocol.md)
 
-**What changed.** The owner approved the four changes from the pilot: clear questions with one meaning, readings at least 5% apart, no obvious meanings, and stored names in the prompts. "No obvious meaning" is judged by the outside model and the owner, not by the tested models. The design says why.
+**Outcome.** All 22 unclear questions passed. 16 of 22 clear ones passed, and the model reached the pinned number on all 22. Six need the owner's ruling, and four were not sent.
 
-**Frozen outside check.** `gemini-4-neon` reads each of the 48 questions once. Proposed cap $6.00, about $2.80 expected.
-- Proposal digest `0128b2e7bb366645c2a5025c45016bbee959a47d0116787fcbc75502e5ca5c90`
-- Manifest file `33ab333f53e0b2ed0c324a0390f9f60572e8c37c3db21607e2e6100de34c69f4`
-- Bodies `37070eb9ad03e67c3a863b70320bdc8a9a099afce4597e52513f5810203f9735`
+**Seal.** 44 sent, $5.495565 of a $6.00 cap, proposal `0128b2e7bb366645c2a5025c45016bbee959a47d0116787fcbc75502e5ca5c90`, ledger `2b9d4c9c8b0cacc7e4a1b382e48c139d5623e0a574a67adb43fab2fa15174432`. It cost about twice the estimate because the model thought longer than it did in Experiment 08.
 
-**Files.** `pairs.yaml`, `keys.py`, `keys.json`, `prompts.py`, `outside.py`, `proposal.py`, `analysis.py`, `protocol.md` and `proposals/outside-r1/` in `experiments/unclear_questions/`, `scripts/acquire_unclear_questions.py`, and `tests/test_unclear_questions.py`.
-
-**Known risk.** Google's overview page no longer mentions the API revision header that Experiment 08 used. If it is rejected, the run stops at the first request.
+**Important decisions.** "No obvious meaning" is judged by the outside model and the owner, not by the tested models. Unsent questions now show as "not sent" in the report instead of "no usable reply".
 
 **Next steps.**
-1. The owner reads the pairs (`python -m experiments.unclear_questions show`) and approves the digest, the pushed revision and the cap.
-2. Send the check once, replay it, and list every disagreement for the owner's ruling. Any reworded question is checked again.
+1. The owner rules on E02, E03, E08, E09, E15 and E16, and on adding the sized-type note to the prompts. Recommendations are in the results.
+2. Apply the rulings, then freeze a second check of the ten open questions as `outside-r2`. It needs its own approval. About $1.25 to $2.00 expected.
 3. Freeze the evaluation (1,152 requests, about $1.60 expected, proposed cap $6.00), get approval, send once and score.
 4. Write up study 04 for the portfolio's Lab page.
 

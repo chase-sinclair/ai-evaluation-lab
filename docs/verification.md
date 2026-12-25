@@ -1,5 +1,16 @@
 # Phase 0 / Phase 1 verification
 
+## Experiment 10 · outside check sent, December 24
+
+- The owner approved proposal `0128b2e7bb366645c2a5025c45016bbee959a47d0116787fcbc75502e5ca5c90` at `1739c1c` with a $6.00 cap. It was sent once from a clean checkout. The key came from the owner's environment and was never printed or written.
+- Seal: 44 of 48 attempted, 44 completed, no failure, stopped by the spending guard, 0 attempts without accounting, $5.495565 accounted. Ledger hash `2b9d4c9c8b0cacc7e4a1b382e48c139d5623e0a574a67adb43fab2fa15174432`.
+- The ledger replayed at `1739c1c` with every body rebuilt and every receipt priced again. All 44 queries ran in the isolated sandbox on both snapshots. Every reply was read.
+- 38 of 44 passed. Four flagged clear questions had the right number and a wording concern. Two had queries the sandbox rejected for `DECIMAL(18,6)`. Rerun with a plain `0` in place of that cast, both matched the pinned answers on both snapshots.
+- The $2.80 estimate was wrong. It used Experiment 08's average of $0.059 a request, and this check averaged $0.125.
+- The proposal is retired in the dispatcher. No approved scope remains, so nothing can be sent.
+- `uv run --offline pytest -q`, run as parallel shards covering all 39 test files, passed 615 tests with 9 skips. `uv run --offline ruff check .`, `uv run --offline ruff format --check .` (287 files) and `git diff --check` passed.
+- Not done: the owner's rulings, the second check of ten questions, and the evaluation freeze.
+
 ## Experiment 10 · evaluation pairs written and outside check frozen, December 24
 
 - The owner approved building the full study with the four changes in the pilot results. No inference was sent in this phase.

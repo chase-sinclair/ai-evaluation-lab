@@ -41,13 +41,7 @@ from scripts.acquire_workflow_decomposition import exhausted, output_text, save
 
 # Filled when a scope is frozen: proposal digest, manifest file SHA-256, bodies digest.
 # A scope that is not listed cannot be sent.
-APPROVALS: dict[str, tuple[str, str, str]] = {
-    "outside": (
-        "0128b2e7bb366645c2a5025c45016bbee959a47d0116787fcbc75502e5ca5c90",
-        "33ab333f53e0b2ed0c324a0390f9f60572e8c37c3db21607e2e6100de34c69f4",
-        "37070eb9ad03e67c3a863b70320bdc8a9a099afce4597e52513f5810203f9735",
-    ),
-}
+APPROVALS: dict[str, tuple[str, str, str]] = {}
 # Proposals already sent once: the same digests, then the revision they were sent from. Their
 # sealed ledgers replay only at that revision, since later edits change the sources.
 RETIRED: dict[str, tuple[str, str, str, str]] = {
@@ -56,6 +50,12 @@ RETIRED: dict[str, tuple[str, str, str, str]] = {
         "b88a7aeb0d9a91c5d76a8c25bc038d56263fb322602879891aea828b59f917e1",
         "94eaac2f284db4bacb006a6d6dd71824cd34fb3af15ec2a01b1a29ec95580c23",
         "5bd6f8eb9d755a7417583e59bb26c957e0d9a7aa",
+    ),
+    "outside": (
+        "0128b2e7bb366645c2a5025c45016bbee959a47d0116787fcbc75502e5ca5c90",
+        "33ab333f53e0b2ed0c324a0390f9f60572e8c37c3db21607e2e6100de34c69f4",
+        "37070eb9ad03e67c3a863b70320bdc8a9a099afce4597e52513f5810203f9735",
+        "1739c1c33af61fab210789a33f75f5e6de064d90",
     ),
 }
 # Last accepted Lab checkpoint: the recorded pilot. Only the files below may differ at the

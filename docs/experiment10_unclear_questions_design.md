@@ -1,9 +1,9 @@
 # Experiment 10 design · does AI ask when your question is missing something, or guess?
 
-**Status:** approved by the owner on December 24, 2026. The pilot ran the
-same day and passed its gate: [pilot results](experiment10_pilot_results.md). The owner
-then approved four changes. The 24 evaluation pairs are written and their outside check is waiting for
-approval. This document authorizes no request. [What changed during the
+**Status:** approved by the owner on December 24, 2026. The pilot ran the same day and passed its gate:
+[pilot results](experiment10_pilot_results.md). The owner then approved four changes, and the 24
+evaluation pairs are written. An [outside check](experiment10_outside_check_results.md) read 44 of the 48
+questions, and six need a ruling. This document authorizes no request. [What changed during the
 build](#what-changed-during-the-build) and [after the pilot](#what-changed-after-the-pilot) are at the
 end.
 

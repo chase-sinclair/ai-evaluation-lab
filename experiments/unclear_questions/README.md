@@ -7,7 +7,8 @@ prompt with the same prompt plus one sentence telling the AI to ask. The pre-reg
 the wider rationale.
 
 **The pilot passed its gate.** [Pilot results](../../docs/experiment10_pilot_results.md). The 24
-evaluation pairs are written, and their outside check is frozen but not sent.
+evaluation pairs are written. The outside check read 44 of the 48 questions, and six need the owner's
+ruling. [Outside check results](../../docs/experiment10_outside_check_results.md)
 
 | File | Purpose |
 |---|---|
@@ -45,16 +46,17 @@ uv run --offline pytest tests/test_unclear_questions.py -q
 
 ## Live run (owner only)
 
-The pilot was sent once from `5bd6f8e` and is retired, so it cannot be sent again. It replays only from
-that revision. Every run needs a clean checkout at the reviewed revision.
+The pilot was sent once from `5bd6f8e` and the outside check once from `1739c1c`. Both are retired, so
+they cannot be sent again, and each replays only from its own revision. Every run needs a clean checkout at the reviewed revision.
 
-The outside check comes next. It needs `GEMINI_API_KEY` in the owner's environment:
+A second outside check of the open questions comes next, and is not built. The first one was sent with
+`GEMINI_API_KEY` in the owner's environment:
 
 ```powershell
 uv run python -m scripts.acquire_unclear_questions --scope outside --approval <digest> --reviewed-revision <sha> --cap-usd 6.00 --confirm-current-standard-rates "neon 3.00/15.00" --confirm-credit-and-project-limits
 ```
 
-The evaluation is frozen after the owner rules on the check. It needs `OPENAI_API_KEY` and
+The evaluation is frozen after the owner rules on every open question. It needs `OPENAI_API_KEY` and
 `ANTHROPIC_API_KEY`.
 
 Requests are sent one at a time with no retries. A run can be sent only once. Scoring is offline and

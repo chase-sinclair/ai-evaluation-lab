@@ -180,6 +180,8 @@ def outside_check(plan: dict, outcomes: dict, root: Path, execute=None) -> list[
         key, pair, reply = row["id"], pairs[row["pair"]], replies[row["id"]]
         found = {s: results[s].get(key, {"error": "no query"}) for s in SNAPSHOTS}
         verdict = outside.judge(pair, row["side"], reply, found, answers[pair.id])
+        if outcomes[key]["kind"] in ("unsent", "interrupted"):
+            verdict["reason"] = "not sent"
         text = outside.show(row, pair.question(row["side"]), reply, verdict)
         out.append(dict(id=key, pair=pair.id, side=row["side"], text=text, **verdict))
     return out
